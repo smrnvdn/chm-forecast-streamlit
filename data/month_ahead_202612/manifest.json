@@ -1,0 +1,77 @@
+{
+  "status": "frozen_month_ahead_scenario",
+  "created_at_utc": "2026-12-03T18:52:34.253372+00:00",
+  "issue_date_msk": "2026-12-03",
+  "forecast_from": "2026-12-04",
+  "forecast_to": "2026-12-30",
+  "working_days": 19,
+  "history_cutoff_inclusive": "2026-10-31",
+  "official_labels_used_in_target_month": false,
+  "price_scenario": "Four prior same-weekday ATS buyer prices by hour, median; November history; 4 Dec actual day-ahead ATS report.",
+  "amur_plan_scenario": "Four prior same-weekday ATS plan volumes by hour, median; October history; 4 Dec actual day-ahead ATS report.",
+  "weather": "ECMWF EC46 ensemble mean, native six-hour resolution interpolated to hourly by provider; no output release time supplied",
+  "limitations": [
+    "Scenario forecasts are not the future ATS day-ahead publications",
+    "No future actual maximum-hour outcomes were available at issue",
+    "EC46 forecast input differs from historical observed-weather training",
+    "Sverdlovsk October OES Ural load missing, model-native missing handling used"
+  ],
+  "market_input_sha256": "9e3c6d90b882725d710da25499fe472a1cd31f6eda17be39d32260c8bc60bf0a",
+  "market_validation_sha256": "86ffb2dbd189aced650bc2edf5aa391e8d5064a7ef5872ae798e2b250c2b6d4d",
+  "regions": {
+    "sverdlovsk": {
+      "scenario_sha256": "36f3068fcabf68c1f30a90ce729ac7c72c0ce1065469d59bd16c428f5d9e9eab",
+      "model_sha256": "3c4c1e571c7ccc578a1592f6bc9c284f0facdaca893a46a554bb13340bee2d01",
+      "weather_sha256": "1ae4bc33de6a05e6a28d57408c1f8ea134f288d839c1a176a4363c0f36aeef18",
+      "weather_url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=56.83&longitude=60.63&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&start_date=2026-12-04&end_date=2026-12-31&models=ecmwf_ec46_ensemble_mean&temporal_resolution=hourly_1",
+      "weather_retrieved_at": "2026-12-03T18:44:11.273104+00:00",
+      "rows": 228,
+      "days": 19
+    },
+    "volgograd": {
+      "scenario_sha256": "95ae2dec6d53465dfec61cb16687ec1619c4c944813e18f922d924a4951baa07",
+      "model_sha256": "21ed4065077ff26e5082c4e93193ace5d207426b90c96b0236270f6b3836fde7",
+      "weather_sha256": "f9b6a00c3256cdd7a09b8bbffef3234e840ca74d06f2514bff3f78ca8dbd6b94",
+      "weather_url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=48.78&longitude=44.37&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&start_date=2026-12-04&end_date=2026-12-31&models=ecmwf_ec46_ensemble_mean&temporal_resolution=hourly_1",
+      "weather_retrieved_at": "2026-12-03T18:44:11.155895+00:00",
+      "rows": 228,
+      "days": 19
+    },
+    "perm": {
+      "scenario_sha256": "4aac08f6d35f4578c4ce75fb3e3892e484245d88f3f97245d7ae868ef1427c2c",
+      "model_sha256": "9724ee6b204abadb469f1587ba840d641a9ef3eca0bdfe18904c106b7f3b6ec3",
+      "weather_sha256": "998b333ad9d712b6b7cabe20046606b570218ff2d48b2016a4bcf2ce7b346ab7",
+      "weather_url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=57.9925&longitude=56.3354&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&start_date=2026-12-04&end_date=2026-12-31&models=ecmwf_ec46_ensemble_mean&temporal_resolution=hourly_1",
+      "weather_retrieved_at": "2026-12-03T18:44:11.290659+00:00",
+      "rows": 228,
+      "days": 19
+    },
+    "vologda": {
+      "scenario_sha256": "3427f538494cf732ae43d9329378d1aee8b0e3e9cc6840bce739a116e34c2f34",
+      "model_sha256": "8bce0e045648582e5e88f8a158e8974fbc4f2facac67558f62a79171e1bdf28e",
+      "weather_sha256": "f42e30a30f76b824d42326b0706e18ea5b2de1f214b8b674646584ee264fd5b3",
+      "weather_url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=59.283333333333&longitude=39.933333333333&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&start_date=2026-12-04&end_date=2026-12-31&models=ecmwf_ec46_ensemble_mean&temporal_resolution=hourly_1",
+      "weather_retrieved_at": "2026-12-03T18:44:11.467930+00:00",
+      "rows": 228,
+      "days": 19
+    },
+    "kemerovo": {
+      "scenario_sha256": "679cba528c87f46d30d5d2b026adbc85898f38038f54575aa14ccdaef542479c",
+      "model_sha256": "1d0294210b33c6b288d344b95cb9f269acead038e32cf719550d0ab48d3d27cb",
+      "weather_sha256": "184195ad5f4df7ac5dc61745d9a6ede6044e3a934b982a5620eb0cd448d0d1cf",
+      "weather_url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=55.2717&longitude=86.11&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&start_date=2026-12-04&end_date=2026-12-31&models=ecmwf_ec46_ensemble_mean&temporal_resolution=hourly_1",
+      "weather_retrieved_at": "2026-12-03T18:44:11.770878+00:00",
+      "rows": 209,
+      "days": 19
+    },
+    "amur": {
+      "scenario_sha256": "f06687f6adc6ad5ac8d5fc6322d826deab4002cf8256ecfa05cb11bd91791e24",
+      "model_sha256": "cc26c8f161b23815a8c4d8406bfaca7ff05ecc3eb50fb12d4fc6f1df75d9380f",
+      "weather_sha256": "057fc92a3b1ca8ad8947f636004a13d6524970736a86941f77e2b687b12151fb",
+      "weather_url": "https://seasonal-api.open-meteo.com/v1/seasonal?latitude=50.2518&longitude=127.557&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&start_date=2026-12-04&end_date=2026-12-31&models=ecmwf_ec46_ensemble_mean&temporal_resolution=hourly_1",
+      "weather_retrieved_at": "2026-12-03T18:44:11.759304+00:00",
+      "rows": 190,
+      "days": 19
+    }
+  }
+}

@@ -203,17 +203,20 @@ def validate_snapshot(hourly: pd.DataFrame, region_code: str) -> pd.DataFrame:
             raise ValueError("Снимок Амурской области нарушает правило M-2 или холодного старта")
     # Display rounding may create visual ties, but selected hours must always
     # remain the top two *unrounded* model scores inside each eligible segment.
-    for _, segment in hourly.groupby(["date", "segment"]):
-        ranked = segment.sort_values([value_col, "market_hour"], ascending=[False, True], kind="stable")
-        expected = set(ranked.market_hour.head(2))
-        selected = set(segment.loc[segment.is_predicted, "market_hour"])
-        if selected != expected:
-            raise ValueError("Выбранные часы не совпадают с рейтингом модели")
-    for _, day in hourly.loc[hourly.fact_available].groupby("date"):
-        actual_hour = int(day.loc[day.is_actual, "market_hour"].iloc[0])
-        ranked = day.sort_values([value_col, "market_hour"], ascending=[False, True], kind="stable")
-        expected_hit2 = int(actual_hour in set(ranked.market_hour.head(2)))
-        expected_hybrid = int(day.loc[day.is_predicted, "market_hour"].eq(actual_hour).any())
-        if expected_hit2 != int(day.hit_at_2.iloc[0]) or expected_hybrid != int(day.hit_segment_2plus2.iloc[0]):
-            raise ValueError("Дневные метрики не совпадают с выбранными часами")
+    ranked_segments = hourly.sort_values(
+        ["date", "segment", value_col, "market_hour"], ascending=[True, True, False, True], kind="stable"
+    ).groupby(["date", "segment"], sort=False).head(2)
+    expected = pd.MultiIndex.from_frame(ranked_segments[["date", "market_hour"]])
+    selected = pd.MultiIndex.from_frame(hourly.loc[hourly.is_predicted, ["date", "market_hour"]])
+    if len(expected.difference(selected)) or len(selected.difference(expected)):
+        raise ValueError("Выбранные часы не совпадают с рейтингом модели")
+    actual = hourly.loc[hourly.is_actual]
+    global_top2 = hourly.sort_values(
+        ["date", value_col, "market_hour"], ascending=[True, False, True], kind="stable"
+    ).groupby("date", sort=False).head(2)
+    actual_keys = pd.MultiIndex.from_frame(actual[["date", "market_hour"]])
+    global_keys = pd.MultiIndex.from_frame(global_top2[["date", "market_hour"]])
+    if (not np.array_equal(actual_keys.isin(global_keys).astype(int), actual.hit_at_2.to_numpy(dtype=int))
+        or not np.array_equal(actual.is_predicted.to_numpy(dtype=int), actual.hit_segment_2plus2.to_numpy(dtype=int))):
+        raise ValueError("Дневные метрики не совпадают с выбранными часами")
     return hourly

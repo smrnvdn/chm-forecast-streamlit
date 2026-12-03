@@ -9,10 +9,25 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from src.forecast_data import REGIONS, available_months, daily_summary, month_label, snapshot_path, validate_snapshot
+from src.month_ahead import overlay_month_ahead
 from src.presentation import forecast_matrix
 
 
 class RegionSnapshotTests(unittest.TestCase):
+    def test_month_scenario_scores_new_fact_independently_of_daily_picks(self) -> None:
+        hourly = pd.read_csv(snapshot_path("volgograd"), parse_dates=["date"])
+        scenario = overlay_month_ahead(hourly, "volgograd")
+        day = scenario.loc[scenario.date.eq(pd.Timestamp("2026-12-04"))]
+        actual_hour = int(day.loc[day.is_predicted, "market_hour"].iloc[-1])
+        daily_mask = hourly.date.eq(pd.Timestamp("2026-12-04"))
+        hourly.loc[daily_mask, "is_actual"] = hourly.loc[daily_mask, "market_hour"].eq(actual_hour)
+        checked = validate_snapshot(overlay_month_ahead(hourly, "volgograd"), "volgograd")
+        result = checked.loc[checked.date.eq(pd.Timestamp("2026-12-04"))]
+        self.assertEqual(int(result.is_actual.sum()), 1)
+        self.assertTrue(result.hit_segment_2plus2.eq(1).all())
+        expected = int(actual_hour in set(result.sort_values("probability", ascending=False).market_hour.head(2)))
+        self.assertTrue(result.hit_at_2.eq(expected).all())
+
     def test_displayed_probabilities_sum_to_100_each_day(self) -> None:
         for code in REGIONS:
             with self.subTest(region=code):
@@ -192,10 +207,10 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(REGIONS[code].genitive, app.title[0].value)
                 self.assertEqual(app.query_params["region"], [code])
                 self.assertEqual(app.query_params["other"], ["preserved"])
-                self.assertEqual(app.metric[0].value, "1")
+                self.assertEqual(app.metric[0].value, "19")
                 self.assertEqual(app.metric[1].value, "—")
                 self.assertEqual(app.multiselect(key=f"forecast_months_{code}").value, [pd.Timestamp("2026-12-01")])
-                self.assertTrue(any("04.12.2026" in caption.value and "остальных дат" in caption.value for caption in app.caption))
+                self.assertTrue(any("4 по 30 декабря" in caption.value for caption in app.caption))
                 app.multiselect(key=f"forecast_months_{code}").set_value([pd.Timestamp("2026-09-01")]).run()
                 self.assertEqual([m.value for m in app.metric], september_metrics[code])
                 q4_2025_labels = {month_label(pd.Timestamp(f"2025-{month:02}-01")) for month in (10, 11, 12)}
@@ -214,7 +229,7 @@ class DashboardTests(unittest.TestCase):
         app.run()
         self.assertFalse(app.exception)
         self.assertEqual(app.selectbox(key="forecast_region").value, "perm")
-        self.assertEqual([m.value for m in app.metric[:3]], ["1", "—", "—"])
+        self.assertEqual([m.value for m in app.metric[:3]], ["19", "—", "—"])
 
     def test_switching_regions_preserves_each_snapshot(self) -> None:
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=20).run()
@@ -235,7 +250,7 @@ class DashboardTests(unittest.TestCase):
 
         app.selectbox(key="forecast_region").select("sverdlovsk").run()
         self.assertFalse(app.exception)
-        self.assertEqual(app.metric[0].value, "1")
+        self.assertEqual(app.metric[0].value, "19")
         self.assertEqual(app.query_params["region"], ["sverdlovsk"])
 
         app.selectbox(key="forecast_region").select("perm").run()
@@ -266,8 +281,12 @@ class DashboardTests(unittest.TestCase):
         months = app.multiselect(key="forecast_months_amur")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
         self.assertEqual(len(months.options), 24)
+        self.assertEqual([m.value for m in app.metric], ["19", "—", "—", "—"])
+        self.assertTrue(any("4 по 30 декабря" in caption.value for caption in app.caption))
+        app.radio[0].set_value("На следующие сутки").run()
         self.assertEqual([m.value for m in app.metric], ["1", "—", "—", "—"])
         self.assertTrue(any("04.12.2026" in caption.value and "остальных дат" in caption.value for caption in app.caption))
+        app.radio[0].set_value("На месяц вперёд").run()
         months.set_value([pd.Timestamp("2026-10-01")]).run()
         self.assertEqual([m.value for m in app.metric], ["22", "12/22 (54.5%)", "16/22 (72.7%)", "16/22 (72.7%)"])
         october_matrix = app.dataframe[0].value

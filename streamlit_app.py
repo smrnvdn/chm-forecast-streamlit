@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.forecast_data import REGIONS, available_months, daily_summary, month_label, snapshot_path, validate_snapshot
+from src.month_ahead import SCENARIO, overlay_month_ahead
 from src.presentation import forecast_matrix, style_matrix
 
 
@@ -17,10 +18,12 @@ st.set_page_config(
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
-def load_forecast_snapshot(region_code: str, file_mtime_ns: int) -> pd.DataFrame:
+def load_forecast_snapshot(region_code: str, file_mtime_ns: int, scenario_mtime_ns: int, mode: str) -> pd.DataFrame:
     """Load one checked regional snapshot; mtime invalidates the file cache."""
-    del file_mtime_ns
+    del file_mtime_ns, scenario_mtime_ns
     hourly = pd.read_csv(snapshot_path(region_code), parse_dates=["date"], float_precision="round_trip")
+    if mode == "На месяц вперёд":
+        hourly = overlay_month_ahead(hourly, region_code)
     hourly = validate_snapshot(hourly, region_code)
     hourly["month_start"] = hourly["date"].dt.to_period("M").dt.to_timestamp()
     return hourly
@@ -58,10 +61,13 @@ if region_code not in REGIONS:
 region = REGIONS[region_code]
 st.title(f"Прогноз часа максимума для {region.genitive}")
 st.caption(f"Модель: {region.model_label}")
+mode = (st.radio("Горизонт прогноза", ["На месяц вперёд", "На следующие сутки"], horizontal=True)
+        if region.score_kind == "probability" else "На следующие сутки")
 
 try:
     source_mtime_ns = snapshot_path(region_code).stat().st_mtime_ns
-    hourly_all = load_forecast_snapshot(region_code, source_mtime_ns)
+    scenario_mtime_ns = (SCENARIO / f"{region_code}.csv").stat().st_mtime_ns
+    hourly_all = load_forecast_snapshot(region_code, source_mtime_ns, scenario_mtime_ns, mode)
 except (FileNotFoundError, ValueError) as exc:
     st.error(f"Не удалось загрузить проверенный прогноз региона: {exc}")
     st.stop()
@@ -93,6 +99,12 @@ hourly = hourly_all.loc[hourly_all["month_start"].isin(selected_months)].copy()
 daily = daily_summary(hourly)
 matrix = forecast_matrix(hourly, region.score_kind)
 verified = daily.loc[daily.fact_available]
+
+if mode == "На месяц вперёд" and pd.Timestamp("2026-12-01") in selected_months:
+    detail = "В расчёте использован прогноз погоды"
+    if region_code in {"sverdlovsk", "volgograd", "vologda", "amur"}:
+        detail += " и прогнозные оценки рыночных показателей"
+    st.caption("Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с 4 по 30 декабря. " + detail + ".")
 
 if "input_mode" in daily or "weather_mode" in daily:
     issued_mask = pd.Series(False, index=daily.index)
