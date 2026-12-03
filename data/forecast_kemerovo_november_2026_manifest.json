@@ -1,0 +1,91 @@
+{
+  "model_version": "KEMEROVO-QueryRMSE22-120-M-2",
+  "source_sha256": "edd91b03ad3257dc3fbfae63fcf4c8c3bf1399dd9018a9d4027b6822957d5891",
+  "rsv_used": false,
+  "history_audit": [
+    {
+      "origin": "2026-11",
+      "cutoff_exclusive": "2026-10-01",
+      "maximum_fact_date": "2026-09-30",
+      "source_days": 2144,
+      "rows": 220
+    }
+  ],
+  "month": "2026-11",
+  "region": "kemerovo",
+  "forecast_issued_at": null,
+  "status": "unlabelled_historical_replay",
+  "day_ahead_horizon": true,
+  "as_of_date_meaning": "hypothetical preceding market date, not issuance",
+  "october_outcomes_loaded": false,
+  "days": 20,
+  "hourly_rows": 220,
+  "picks": 80,
+  "history_cutoff_exclusive": "2026-10-01",
+  "score_transform": {
+    "temperature": 0.3156007793613933,
+    "day_standardized": true
+  },
+  "input_audit_sha256": "657ad928da57f5a3d9e1eba29158a8b9a3e4855a32a6d8329baa51575f159855",
+  "fit": {
+    "identity": {
+      "columns": [
+        "hour",
+        "month_sin",
+        "month_cos",
+        "weekday",
+        "eligible_count",
+        "segment_count",
+        "segment_id",
+        "segment_position",
+        "segment_length",
+        "segment_fraction",
+        "temperature",
+        "temp_dev_day",
+        "temp_range_day",
+        "temp_delta_prev",
+        "temp_missing",
+        "hist_load_shape_month_hour",
+        "humidity",
+        "wind_speed",
+        "hist_shape_month_weekday_hour",
+        "hist_shape_weekday_hour",
+        "hist_shape_month_weekday_support",
+        "hist_shape_month_weekday_delta"
+      ],
+      "params": {
+        "iterations": 120,
+        "depth": 5,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 8,
+        "random_seed": 20260929,
+        "thread_count": 2,
+        "loss_function": "QueryRMSE",
+        "use_best_model": false,
+        "nan_mode": "Min"
+      },
+      "sha256": "b95da50acb1f04d8bfd560a25433a461983b99a76162bcf1ce18cd31a703fcd8",
+      "estimator": "CatBoostRanker",
+      "catboost": "1.2.10"
+    },
+    "model_sha256": "36645bc52d9cd0be6d81a9421cc695f20c256862a6fac9f780f1c3d5eed28cd1",
+    "seconds": 1.1879999998491257,
+    "train_rows": 21981,
+    "train_days": 2125,
+    "first_train_day": "2018-01-09",
+    "last_train_day": "2026-09-30",
+    "cutoff_exclusive": "2026-10-01"
+  },
+  "hourly_sha256": "2c1819a96f5c3dc188cf4db0b70ab7cc017dc0ff6a9076f9b33f2f0102eb3381",
+  "publication": {
+    "status": "prepared",
+    "snapshot": "forecast_kemerovo_2026.csv",
+    "snapshot_sha256": "7efa4978440239af93c2264038f3e4738b7db187b3801d8ba0f0e453eeb4ce26",
+    "november_rows": 220,
+    "days": 20,
+    "actuals": false,
+    "archived_prefix_unchanged": true,
+    "rounded_percent_sum": 100,
+    "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
+  }
+}

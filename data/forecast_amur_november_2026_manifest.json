@@ -1,0 +1,106 @@
+{
+  "status": "review_only",
+  "month": "2026-11",
+  "days": 20,
+  "rows": 180,
+  "picks": 80,
+  "train": {
+    "identity": {
+      "columns": [
+        "hour",
+        "month_sin",
+        "month_cos",
+        "weekday",
+        "eligible_count",
+        "segment_count",
+        "segment_id",
+        "segment_position",
+        "segment_length",
+        "segment_fraction",
+        "temperature",
+        "temp_dev_day",
+        "temp_range_day",
+        "temp_delta_prev",
+        "temp_missing",
+        "hist_load_shape_month_hour",
+        "humidity",
+        "wind_speed",
+        "plan_volume",
+        "plan_relative_day",
+        "plan_relative_segment",
+        "plan_rank_segment",
+        "price_relative_day",
+        "price_relative_segment",
+        "price_rank_segment"
+      ],
+      "params": {
+        "loss_function": "QueryRMSE",
+        "iterations": 120,
+        "depth": 5,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 8,
+        "random_seed": 20260929,
+        "thread_count": 2,
+        "nan_mode": "Min",
+        "use_best_model": false
+      },
+      "sha256": "841792d99cd92490398d135205e80edca91c4919f0a3c0117e1b7c3a0541ffd1",
+      "estimator": "CatBoostRanker",
+      "catboost": "1.2.10"
+    },
+    "model_sha256": "66bdf64ce87803cae239db31214c7ac3292414c7bed198860a2a2bfe491badad",
+    "seconds": 0.625,
+    "train_rows": 3517,
+    "train_days": 430,
+    "first_train_day": "2025-01-09",
+    "last_train_day": "2026-09-30",
+    "cutoff_exclusive": "2026-10-01"
+  },
+  "weather": {
+    "station": "31510",
+    "source": "amur_rp5.csv.gz",
+    "sha256": "4537c81055f81e5639328e22e53043add9311ad34407cf54cbb71f78071600a7",
+    "market_hour_grid": 720,
+    "mode": "RP5 archive observed weather proxy",
+    "rule": "linear between observations, bracket<=6h",
+    "fields": {
+      "T": {
+        "observed": 240,
+        "missing": 480
+      },
+      "U": {
+        "observed": 240,
+        "missing": 480
+      },
+      "Ff": {
+        "observed": 239,
+        "missing": 481
+      }
+    }
+  },
+  "source": "ATS dv daily archive; dates recorded separately; vintage as originally issued unverified",
+  "temperature": 1.3363041896243608,
+  "calibration_days": 393,
+  "history": {
+    "month": "2026-11",
+    "cutoff_exclusive": "2026-10-01",
+    "max_fact_date": "2026-09-30",
+    "latest_fact_file_last_modified": "2026-10-08T15:51:16+03:00",
+    "fact_days": 430,
+    "same_calendar_month_days": 19,
+    "candidates": 180
+  },
+  "november_facts_loaded": false,
+  "score_sha256": "5199bd83084befcd5289ba42462cd181bdfbc6c417452a2fb41ff4434693e124",
+  "publication": {
+    "status": "prepared",
+    "snapshot": "forecast_amur_2026.csv",
+    "snapshot_sha256": "636e599ca995f5bb4771684a0410774134ad858345b334e38d8468be236a9ec7",
+    "november_rows": 180,
+    "days": 20,
+    "actuals": false,
+    "archived_prefix_unchanged": true,
+    "rounded_percent_sum": 100,
+    "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
+  }
+}

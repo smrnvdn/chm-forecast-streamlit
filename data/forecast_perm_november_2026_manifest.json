@@ -1,0 +1,77 @@
+{
+  "model_version": "E-PERM-025",
+  "source_sha256": "871ad08dd68e59c6c3cbab84d5dbcfa462a3e61da6642a41489a5341ccd0ab04",
+  "rsv_used": false,
+  "feature_builder": "E25 v2, training-compatible segment IDs",
+  "month": "2026-11",
+  "region": "perm",
+  "forecast_issued_at": null,
+  "status": "unlabelled_historical_replay",
+  "day_ahead_horizon": true,
+  "as_of_date_meaning": "hypothetical preceding market date, not issuance",
+  "october_outcomes_loaded": false,
+  "days": 20,
+  "hourly_rows": 200,
+  "picks": 80,
+  "history_cutoff_exclusive": "2026-10-01",
+  "score_transform": {
+    "temperature": 0.5568046969582354,
+    "day_standardized": false
+  },
+  "input_audit_sha256": "a628f53cfa238f7c988676c558ec3ca5a227ee9ebe67c66647137056ab8580d5",
+  "fit": {
+    "identity": {
+      "columns": [
+        "hour",
+        "month_sin",
+        "month_cos",
+        "weekday",
+        "eligible_count",
+        "segment_count",
+        "segment_id",
+        "segment_position",
+        "segment_length",
+        "segment_fraction",
+        "temperature",
+        "temp_dev_day",
+        "temp_range_day",
+        "temp_delta_prev",
+        "temp_missing",
+        "hist_load_shape_month_hour",
+        "humidity",
+        "wind_speed"
+      ],
+      "params": {
+        "loss_function": "RMSE",
+        "iterations": 120,
+        "depth": 5,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 8,
+        "random_seed": 20260929,
+        "thread_count": 2
+      },
+      "sha256": "a906c452a5847697ac3b5c456a33c2bc6627129d46e7ed8e17fc14cdbbd03bc9",
+      "estimator": "CatBoostRegressor",
+      "catboost": "1.2.10"
+    },
+    "model_sha256": "f1e55c8be6cf1de7a77d81a6a4fd6c1217852a9562e83a54a8469c9315643e1f",
+    "seconds": 1.6089999999385327,
+    "train_rows": 26112,
+    "train_days": 2144,
+    "first_train_day": "2018-01-09",
+    "last_train_day": "2026-09-30",
+    "cutoff_exclusive": "2026-10-01"
+  },
+  "hourly_sha256": "55ede3641817ed63109c0650be2e4404c37a2635c092bc674e2727b2096e66ca",
+  "publication": {
+    "status": "prepared",
+    "snapshot": "forecast_perm_2026.csv",
+    "snapshot_sha256": "4dc7919daf35bc0caa027158b16aa17715cd0d731b2a0bc437182d407c4f1547",
+    "november_rows": 200,
+    "days": 20,
+    "actuals": false,
+    "archived_prefix_unchanged": true,
+    "rounded_percent_sum": 100,
+    "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
+  }
+}
