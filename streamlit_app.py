@@ -94,6 +94,27 @@ daily = daily_summary(hourly)
 matrix = forecast_matrix(hourly, region.score_kind)
 verified = daily.loc[daily.fact_available]
 
+if "input_mode" in daily or "weather_mode" in daily:
+    issued_mask = pd.Series(False, index=daily.index)
+    if "input_mode" in daily:
+        issued_mask |= daily.input_mode.eq("issued_day_ahead")
+    if "weather_mode" in daily:
+        issued_mask |= daily.weather_mode.eq("day_ahead_forecast")
+    issued = daily.loc[issued_mask]
+    if not issued.empty:
+        for month, rows in issued.groupby("month_start"):
+            first = rows.date.min().strftime("%d.%m.%Y")
+            last = rows.date.max().strftime("%d.%m.%Y")
+            period = first if first == last else f"{first}–{last}"
+            st.caption(f"{month_label(month)}: прогноз сформирован на {len(rows)} дн. ({period}). Для остальных дат месяца прогноз пока не сформирован.")
+
+    historical_weather = pd.Series(False, index=daily.index)
+    for column in ("input_mode", "weather_mode"):
+        if column in daily:
+            historical_weather |= daily[column].isin(["archived_observation_proxy", "ideal_weather_proxy"])
+    if historical_weather.any():
+        st.caption("Для части выбранных дней показан ретроспективный расчёт с фактической погодой.")
+
 
 def rate_text(values: pd.Series) -> str:
     return f"{int(values.sum())}/{len(values)} ({values.mean():.1%})" if len(values) else "—"
