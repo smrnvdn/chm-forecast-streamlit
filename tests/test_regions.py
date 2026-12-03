@@ -203,6 +203,7 @@ class DashboardTests(unittest.TestCase):
                 app.query_params["other"] = "preserved"
                 app.run()
                 self.assertFalse(app.exception)
+                self.assertEqual(len(app.radio), 0)
                 self.assertEqual(app.selectbox(key="forecast_region").value, code)
                 self.assertIn(REGIONS[code].genitive, app.title[0].value)
                 self.assertEqual(app.query_params["region"], [code])
@@ -283,10 +284,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(len(months.options), 24)
         self.assertEqual([m.value for m in app.metric], ["19", "—", "—", "—"])
         self.assertTrue(any("4 по 30 декабря" in caption.value for caption in app.caption))
-        app.radio[0].set_value("На следующие сутки").run()
-        self.assertEqual([m.value for m in app.metric], ["1", "—", "—", "—"])
-        self.assertTrue(any("04.12.2026" in caption.value and "остальных дат" in caption.value for caption in app.caption))
-        app.radio[0].set_value("На месяц вперёд").run()
+        self.assertEqual(len(app.radio), 0)
         months.set_value([pd.Timestamp("2026-10-01")]).run()
         self.assertEqual([m.value for m in app.metric], ["22", "12/22 (54.5%)", "16/22 (72.7%)", "16/22 (72.7%)"])
         october_matrix = app.dataframe[0].value

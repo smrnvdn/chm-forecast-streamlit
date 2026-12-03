@@ -18,11 +18,11 @@ st.set_page_config(
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
-def load_forecast_snapshot(region_code: str, file_mtime_ns: int, scenario_mtime_ns: int, mode: str) -> pd.DataFrame:
+def load_forecast_snapshot(region_code: str, file_mtime_ns: int, scenario_mtime_ns: int) -> pd.DataFrame:
     """Load one checked regional snapshot; mtime invalidates the file cache."""
     del file_mtime_ns, scenario_mtime_ns
     hourly = pd.read_csv(snapshot_path(region_code), parse_dates=["date"], float_precision="round_trip")
-    if mode == "На месяц вперёд":
+    if REGIONS[region_code].score_kind == "probability":
         hourly = overlay_month_ahead(hourly, region_code)
     hourly = validate_snapshot(hourly, region_code)
     hourly["month_start"] = hourly["date"].dt.to_period("M").dt.to_timestamp()
@@ -61,13 +61,10 @@ if region_code not in REGIONS:
 region = REGIONS[region_code]
 st.title(f"Прогноз часа максимума для {region.genitive}")
 st.caption(f"Модель: {region.model_label}")
-mode = (st.radio("Горизонт прогноза", ["На месяц вперёд", "На следующие сутки"], horizontal=True)
-        if region.score_kind == "probability" else "На следующие сутки")
-
 try:
     source_mtime_ns = snapshot_path(region_code).stat().st_mtime_ns
-    scenario_mtime_ns = (SCENARIO / f"{region_code}.csv").stat().st_mtime_ns
-    hourly_all = load_forecast_snapshot(region_code, source_mtime_ns, scenario_mtime_ns, mode)
+    scenario_mtime_ns = (SCENARIO / f"{region_code}.csv").stat().st_mtime_ns if region.score_kind == "probability" else 0
+    hourly_all = load_forecast_snapshot(region_code, source_mtime_ns, scenario_mtime_ns)
 except (FileNotFoundError, ValueError) as exc:
     st.error(f"Не удалось загрузить проверенный прогноз региона: {exc}")
     st.stop()
@@ -100,26 +97,13 @@ daily = daily_summary(hourly)
 matrix = forecast_matrix(hourly, region.score_kind)
 verified = daily.loc[daily.fact_available]
 
-if mode == "На месяц вперёд" and pd.Timestamp("2026-12-01") in selected_months:
+if region.score_kind == "probability" and pd.Timestamp("2026-12-01") in selected_months:
     detail = "В расчёте использован прогноз погоды"
     if region_code in {"sverdlovsk", "volgograd", "vologda", "amur"}:
         detail += " и прогнозные оценки рыночных показателей"
     st.caption("Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с 4 по 30 декабря. " + detail + ".")
 
 if "input_mode" in daily or "weather_mode" in daily:
-    issued_mask = pd.Series(False, index=daily.index)
-    if "input_mode" in daily:
-        issued_mask |= daily.input_mode.eq("issued_day_ahead")
-    if "weather_mode" in daily:
-        issued_mask |= daily.weather_mode.eq("day_ahead_forecast")
-    issued = daily.loc[issued_mask]
-    if not issued.empty:
-        for month, rows in issued.groupby("month_start"):
-            first = rows.date.min().strftime("%d.%m.%Y")
-            last = rows.date.max().strftime("%d.%m.%Y")
-            period = first if first == last else f"{first}–{last}"
-            st.caption(f"{month_label(month)}: прогноз сформирован на {len(rows)} дн. ({period}). Для остальных дат месяца прогноз пока не сформирован.")
-
     historical_weather = pd.Series(False, index=daily.index)
     for column in ("input_mode", "weather_mode"):
         if column in daily:
