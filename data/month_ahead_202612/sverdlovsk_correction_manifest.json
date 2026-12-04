@@ -1,0 +1,127 @@
+{
+  "status": "checked_corrected_release",
+  "model": "CatBoostClassifier, unchanged selected recipe; refit through October",
+  "issued_at_utc": "2026-12-04T08:32:37.290148+00:00",
+  "issued_at_msk": "2026-12-04T11:32:37.290148+03:00",
+  "effective_from": "2026-12-07",
+  "first_december_forecast_2026_12_04": "retained original; correction was issued after that date began",
+  "training_cutoff_exclusive": "2026-11-01",
+  "august_october_data": {
+    "status": "passed",
+    "region": "Свердловская область",
+    "source": "ATS fact_region_65",
+    "hours_in_file": 24,
+    "legacy_missing_nonworking": "0.00 is an encoding, not observed physical zero",
+    "months": [
+      {
+        "month": "2026-08",
+        "official_workdays": 21,
+        "fact_hours": 504,
+        "calendar_hours": 744,
+        "zero_placeholders": 240,
+        "maximum_hour_matches": 21,
+        "source_url": "https://www.atsenergo.ru/dload/fact_region/20260801/20260801_65_fact_region.xlsx",
+        "source_sha256": "3bb183839b30ef14811a59948217f25a44d22411e545d97c9a836d8af9eaf4b0",
+        "last_modified": "Wed, 09 Sep 2026 07:19:48 GMT",
+        "retrieved_at_utc": "2026-12-03T20:06:29.169638+00:00"
+      },
+      {
+        "month": "2026-09",
+        "official_workdays": 22,
+        "fact_hours": 528,
+        "calendar_hours": 720,
+        "zero_placeholders": 192,
+        "maximum_hour_matches": 22,
+        "source_url": "https://www.atsenergo.ru/dload/fact_region/20260901/20260901_65_fact_region.xlsx",
+        "source_sha256": "d10f0d9c6e6ced43f1b00ca749ff880679f6a81d2b279d7aba9f7620135d6af2",
+        "last_modified": "Thu, 08 Oct 2026 12:51:16 GMT",
+        "retrieved_at_utc": "2026-12-03T20:06:29.285953+00:00"
+      },
+      {
+        "month": "2026-10",
+        "official_workdays": 22,
+        "fact_hours": 528,
+        "calendar_hours": 744,
+        "zero_placeholders": 216,
+        "maximum_hour_matches": 22,
+        "source_url": "https://www.atsenergo.ru/dload/fact_region/20261001/20261001_65_fact_region.xlsx",
+        "source_sha256": "113da4d0d7dae91e00ef567b8949a0c6107532a7233603917a7c1917e3b0f23e",
+        "last_modified": "Mon, 09 Nov 2026 07:09:26 GMT",
+        "retrieved_at_utc": "2026-12-03T19:21:41.133886+00:00"
+      }
+    ],
+    "normalized_sha256": "9420a1bb53524a6b3e8ce0748ee80f9d37a30b30dd73806ed9b3e18b73c1a3cd"
+  },
+  "train_rows": 26420,
+  "train_days": 2166,
+  "october_training_rows_corrected": 308,
+  "features_updated": [
+    "oes_prev_month_hour",
+    "oes_prev_month_dev",
+    "oes_prev_month_missing"
+  ],
+  "nonlag_columns_same_as_prior_october": true,
+  "august_fact_for_october_training": true,
+  "october_fact_for_december_serving": true,
+  "model_sha256": "91170022af2901f334b41b2563492f2be383afbfa1b34b62896cb18f52dc0294",
+  "original_scenario_sha256": "36f3068fcabf68c1f30a90ce729ac7c72c0ce1065469d59bd16c428f5d9e9eab",
+  "corrected_all_days_sha256": "2ccbd435877db02dbe422c3bba42356c39b4305e41ba569d54970e565b3ed4ad",
+  "publication_sha256": "4778319f0606d586fdecfed8bcd1163fb5566542f4b7aab66beb76d5bd5a6d78",
+  "all_days": 19,
+  "future_days": 18,
+  "changed_2plus2_all": 2,
+  "changed_2plus2_future": 2,
+  "changed_global_top2_future": 5,
+  "changes": [
+    {
+      "date": "2026-12-07",
+      "original": "8;9;16;17",
+      "corrected": "8;9;16;17",
+      "changed_2plus2": false,
+      "changed_global_top2": true
+    },
+    {
+      "date": "2026-12-14",
+      "original": "8;9;16;17",
+      "corrected": "8;9;16;17",
+      "changed_2plus2": false,
+      "changed_global_top2": true
+    },
+    {
+      "date": "2026-12-15",
+      "original": "8;9;16;17",
+      "corrected": "8;9;16;17",
+      "changed_2plus2": false,
+      "changed_global_top2": true
+    },
+    {
+      "date": "2026-12-17",
+      "original": "8;9;16;17",
+      "corrected": "8;9;15;16",
+      "changed_2plus2": true,
+      "changed_global_top2": false
+    },
+    {
+      "date": "2026-12-22",
+      "original": "8;9;16;17",
+      "corrected": "8;9;16;17",
+      "changed_2plus2": false,
+      "changed_global_top2": true
+    },
+    {
+      "date": "2026-12-24",
+      "original": "8;9;16;17",
+      "corrected": "8;9;15;16",
+      "changed_2plus2": true,
+      "changed_global_top2": false
+    },
+    {
+      "date": "2026-12-29",
+      "original": "8;9;16;17",
+      "corrected": "8;9;16;17",
+      "changed_2plus2": false,
+      "changed_global_top2": true
+    }
+  ],
+  "seconds": 13.047000000000025
+}

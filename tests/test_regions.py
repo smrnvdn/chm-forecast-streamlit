@@ -14,6 +14,23 @@ from src.presentation import forecast_matrix
 
 
 class RegionSnapshotTests(unittest.TestCase):
+    def test_sverdlovsk_corrected_forecast_preserves_actual_issue_dates(self) -> None:
+        hourly = pd.read_csv(snapshot_path("sverdlovsk"), parse_dates=["date"])
+        scenario = validate_snapshot(overlay_month_ahead(hourly, "sverdlovsk"), "sverdlovsk")
+        december = scenario.loc[scenario.date.dt.to_period("M").eq("2026-12")]
+        prior = december.loc[december.date.eq("2026-12-04")]
+        future = december.loc[december.date.ge("2026-12-07")]
+        self.assertEqual(len(prior), 12)
+        self.assertEqual(future.date.nunique(), 18)
+        self.assertTrue(prior.as_of_date.eq("2026-12-03").all())
+        self.assertTrue(future.as_of_date.eq("2026-12-04").all())
+        self.assertTrue(future.model_version.str.contains("2026-12-04", regex=False).all())
+        self.assertTrue(december.load_history_last_month.eq("2026-10").all())
+        self.assertFalse(december.fact_available.any())
+        for date in ("2026-12-17", "2026-12-24"):
+            day = future.loc[future.date.eq(date)]
+            self.assertEqual(set(day.loc[day.is_predicted, "market_hour"]), {8, 9, 15, 16})
+
     def test_month_scenario_scores_new_fact_independently_of_daily_picks(self) -> None:
         hourly = pd.read_csv(snapshot_path("volgograd"), parse_dates=["date"])
         scenario = overlay_month_ahead(hourly, "volgograd")

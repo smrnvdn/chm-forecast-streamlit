@@ -28,6 +28,14 @@ def overlay_month_ahead(hourly: pd.DataFrame, code: str) -> pd.DataFrame:
     scenario["generated_at_utc"] = manifest["created_at_utc"]
     scenario["as_of_date"] = manifest["issue_date_msk"]
     scenario["issue_day"] = manifest["issue_date_msk"]
+    correction = manifest.get("regions", {}).get(code, {}).get("correction")
+    if correction:
+        updated = scenario.date.ge(pd.Timestamp(correction["effective_from"]))
+        scenario.loc[updated, "forecast_issued_at"] = correction["issued_at_utc"]
+        scenario.loc[updated, "generated_at_utc"] = correction["issued_at_utc"]
+        scenario.loc[updated, "as_of_date"] = correction["issue_date_msk"]
+        scenario.loc[updated, "issue_day"] = correction["issue_date_msk"]
+        scenario.loc[updated, "model_version"] = correction["model_version"]
     scenario["forecast_basis"] = "interval_ranker"
     scenario["market_input"] = "month_ahead_estimate"
     scenario["is_global_top2"] = False

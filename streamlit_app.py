@@ -101,7 +101,10 @@ if region.score_kind == "probability" and pd.Timestamp("2026-12-01") in selected
     detail = "В расчёте использован прогноз погоды"
     if region_code in {"sverdlovsk", "volgograd", "vologda", "amur"}:
         detail += " и прогнозные оценки рыночных показателей"
-    st.caption("Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с 4 по 30 декабря. " + detail + ".")
+    if region_code == "sverdlovsk":
+        st.caption("Показаны рабочие дни с 4 по 30 декабря. Прогноз на 4 декабря сформирован 3 декабря, на 7–30 декабря — 4 декабря. " + detail + ".")
+    else:
+        st.caption("Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с 4 по 30 декабря. " + detail + ".")
 
 if "input_mode" in daily or "weather_mode" in daily:
     historical_weather = pd.Series(False, index=daily.index)
