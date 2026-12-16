@@ -30,6 +30,7 @@
 ## Прямые ссылки на регионы
 
 - [Амурская область](https://max-hour-forecast.streamlit.app/?region=amur)
+- [Ярославская область](https://max-hour-forecast.streamlit.app/?region=yaroslavl)
 - [Кемеровская область](https://max-hour-forecast.streamlit.app/?region=kemerovo)
 - [Вологодская область](https://max-hour-forecast.streamlit.app/?region=vologda)
 - [Пермский край](https://max-hour-forecast.streamlit.app/?region=perm)

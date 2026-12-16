@@ -24,6 +24,11 @@ class RegionConfig:
     score_kind: str
     about_markdown: str
     matrix_caption: str
+    month_ahead_scenario: bool = True
+
+    @property
+    def uses_month_ahead(self) -> bool:
+        return self.score_kind == "probability" and self.month_ahead_scenario
 
 
 # Adding a region requires only a checked snapshot and one registry entry;
@@ -117,6 +122,20 @@ REGIONS = {
 Синим отмечены выбранные часы. Зелёным показан опубликованный фактический максимум, галочкой отмечено попадание по 2+2. Время указано по Москве.""",
         matrix_caption="В ячейках — оценочные вероятности часа максимума. Сумма по замерным часам каждого дня составляет 100%. Синим выделены выбранные часы по 2+2, зелёным — опубликованный фактический максимум.",
     ),
+    "yaroslavl": RegionConfig(
+        name="Ярославская область",
+        genitive="Ярославской области",
+        snapshot_file="forecast_yaroslavl_2026.csv",
+        model_label="Частотная модель с поправкой по зональному плану",
+        score_kind="probability",
+        about_markdown="""Модель оценивает, в какие замерные часы наиболее вероятен суточный максимум потребления электроэнергии в Ярославской области. Она учитывает сезонность, расписание замерных часов и опубликованные часы максимума за прошлые периоды. Если у двух часов близкие оценки, модель уточняет выбор по плану потребления зоны «Центр» на следующие сутки.
+
+Оценочные вероятности по замерным часам каждого рабочего дня в сумме дают 100%. Правило двух попыток выбирает два часа на весь день. Правило 2+2 выбирает два часа в каждом замерном интервале. При одном интервале оба правила выбирают два часа.
+
+Синим выделены выбранные часы, зелёным — опубликованный фактический максимум. Часы указаны по Москве: столбец «08:00» соответствует интервалу 07:00–08:00. Точность рассчитывается по датам с опубликованным фактическим часом максимума.""",
+        matrix_caption="В ячейках — оценочная вероятность часа максимума. Синим выделены часы по правилу 2+2, зелёным — опубликованный фактический максимум. Галочка отмечает попадание.",
+        month_ahead_scenario=False,
+    ),
 }
 
 
@@ -187,7 +206,7 @@ def validate_snapshot(hourly: pd.DataFrame, region_code: str) -> pd.DataFrame:
     # The Sverdlovsk archive was rebuilt under this contract and keeps a
     # row-level audit field. Older regional archives may not expose that
     # historical metadata for completed months, so do not reject them here.
-    if region_code in {"sverdlovsk", "vologda", "kemerovo"} and not hourly["load_history_last_month"].astype(str).eq(expected_history_month).all():
+    if region_code in {"sverdlovsk", "vologda", "kemerovo", "yaroslavl"} and not hourly["load_history_last_month"].astype(str).eq(expected_history_month).all():
         raise ValueError("Снимок нарушает правило M-2 для факта и зависимой истории")
     if region_code == "amur":
         displayed = hourly.display_percent

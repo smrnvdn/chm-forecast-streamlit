@@ -202,6 +202,28 @@ class RegionSnapshotTests(unittest.TestCase):
 
 
 class DashboardTests(unittest.TestCase):
+    def test_yaroslavl_opens_daily_december_snapshot(self) -> None:
+        app = self.make_app()
+        app.query_params["region"] = "yaroslavl"
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.selectbox(key="forecast_region").value, "yaroslavl")
+        self.assertIn("Ярославской области", app.title[0].value)
+        self.assertTrue(any("с 1 по 17 декабря" in caption.value for caption in app.caption))
+        self.assertTrue(any("по плану потребления зоны «Центр»" in item.value for item in app.markdown))
+        months = app.multiselect(key="forecast_months_yaroslavl")
+        self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
+        self.assertEqual(len(months.options), 24)
+        self.assertEqual([metric.value for metric in app.metric[:3]], ["13", "—", "—"])
+        matrix = app.dataframe[0].value
+        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (13, "01.12", "17.12"))
+        shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
+        self.assertTrue(shown.sum(axis=1).eq(100).all())
+        self.assertEqual(matrix.iloc[-1][["11:00", "12:00", "15:00", "17:00"]].tolist(), ["45%", "26%", "3%", "7%"])
+        months.set_value([pd.Timestamp(f"2026-{month:02d}-01") for month in range(1, 12)]).run()
+        self.assertFalse(app.exception)
+        self.assertEqual([metric.value for metric in app.metric[:3]], ["225", "151/225 (67.1%)", "154/225 (68.4%)"])
+
     def make_app(self) -> AppTest:
         return AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=20)
 
