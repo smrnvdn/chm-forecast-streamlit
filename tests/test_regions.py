@@ -202,6 +202,32 @@ class RegionSnapshotTests(unittest.TestCase):
 
 
 class DashboardTests(unittest.TestCase):
+    def test_leningrad_opens_audited_daily_forecast(self) -> None:
+        app = self.make_app()
+        app.query_params["region"] = "leningrad"
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.error)
+        self.assertEqual(app.selectbox(key="forecast_region").value, "leningrad")
+        self.assertIn("Ленинградской области", app.title[0].value)
+        self.assertTrue(any("с 1 по 17 декабря" in caption.value for caption in app.caption))
+        self.assertTrue(any("01.12.2026–16.12.2026 восстановлены" in caption.value for caption in app.caption))
+        self.assertTrue(any("зоны «Запад»" in item.value for item in app.markdown))
+        months = app.multiselect(key="forecast_months_leningrad")
+        self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
+        self.assertEqual(len(months.options), 24)
+        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—", "—"])
+        matrix = app.dataframe[0].value
+        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (13, "01.12", "17.12"))
+        self.assertEqual(matrix.iloc[-1][["11:00", "12:00", "17:00", "18:00"]].tolist(), ["1%", "3%", "37%", "57%"])
+        for year, month_count, expected in (
+            (2025, 12, ["247", "203/247 (82.2%)", "211/247 (85.4%)"]),
+            (2026, 11, ["225", "180/225 (80.0%)", "190/225 (84.4%)"]),
+        ):
+            months.set_value([pd.Timestamp(year, month, 1) for month in range(1, month_count + 1)]).run()
+            self.assertFalse(app.exception)
+            self.assertEqual([metric.value for metric in app.metric[:3]], expected)
+
     def test_yaroslavl_opens_daily_december_snapshot(self) -> None:
         app = self.make_app()
         app.query_params["region"] = "yaroslavl"

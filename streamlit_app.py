@@ -109,6 +109,14 @@ elif not region.month_ahead_scenario and pd.Timestamp("2026-12-01") in selected_
     december = daily.loc[daily.month_start.eq(pd.Timestamp("2026-12-01")), "date"]
     st.caption(f"Суточные прогнозы показаны на рабочие дни с {december.min().day} по {december.max().day} декабря.")
 
+if "input_mode" in daily:
+    reconstructed = daily.loc[daily.input_mode.eq("archived_input_reconstruction"), "date"]
+    if not reconstructed.empty:
+        first = reconstructed.min().strftime("%d.%m.%Y")
+        last = reconstructed.max().strftime("%d.%m.%Y")
+        dates = first if first == last else f"{first}–{last}"
+        st.caption(f"Прогнозы за {dates} восстановлены по архивным отчётам.")
+
 if "input_mode" in daily or "weather_mode" in daily:
     historical_weather = pd.Series(False, index=daily.index)
     for column in ("input_mode", "weather_mode"):

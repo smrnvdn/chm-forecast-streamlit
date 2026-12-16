@@ -136,6 +136,18 @@ REGIONS = {
         matrix_caption="В ячейках — оценочная вероятность часа максимума. Синим выделены часы по правилу 2+2, зелёным — опубликованный фактический максимум. Галочка отмечает попадание.",
         month_ahead_scenario=False,
     ),
+    "leningrad": RegionConfig(
+        name="Ленинградская область",
+        genitive="Ленинградской области",
+        snapshot_file="forecast_leningrad_2026.csv",
+        model_label="Прогноз по зональному плану и истории максимумов",
+        score_kind="probability",
+        about_markdown="""Модель оценивает, на какой замерный час рабочего дня придётся максимум потребления в Ленинградской области. Она учитывает почасовой план потребления зоны «Запад», календарь и историю часов максимума. Если план запаздывает, модель использует прогноз температуры, а при его отсутствии опирается на календарь и историю.
+
+Для Hit@2 выбираются два часа с наибольшей оценочной вероятностью за день, для 2+2 — по два часа в каждом замерном интервале. Вероятности по всем замерным часам дня в сумме дают 100%. Синим выделены выбранные часы по правилу 2+2, зелёным — опубликованный фактический максимум.""",
+        matrix_caption="В ячейках — оценочные вероятности часа максимума. Синим выделены часы по правилу 2+2, зелёным — опубликованный фактический максимум. Галочка отмечает попадание.",
+        month_ahead_scenario=False,
+    ),
 }
 
 
@@ -164,8 +176,10 @@ def validate_snapshot(hourly: pd.DataFrame, region_code: str) -> pd.DataFrame:
     required = {"date", "market_hour", "segment", "segment_count", "is_predicted",
                 "is_actual", "hit_at_2", "hit_segment_2plus2", "load_history_last_month", "model_version"}
     required.add("probability" if config.score_kind == "probability" else "score")
+    if region_code in {"amur", "leningrad"}:
+        required.add("display_percent")
     if region_code == "amur":
-        required.update({"forecast_basis", "display_percent"})
+        required.add("forecast_basis")
     missing = required.difference(hourly.columns)
     if missing:
         raise ValueError(f"Нет обязательных полей прогноза: {', '.join(sorted(missing))}")
@@ -206,13 +220,14 @@ def validate_snapshot(hourly: pd.DataFrame, region_code: str) -> pd.DataFrame:
     # The Sverdlovsk archive was rebuilt under this contract and keeps a
     # row-level audit field. Older regional archives may not expose that
     # historical metadata for completed months, so do not reject them here.
-    if region_code in {"sverdlovsk", "vologda", "kemerovo", "yaroslavl"} and not hourly["load_history_last_month"].astype(str).eq(expected_history_month).all():
+    if region_code in {"sverdlovsk", "vologda", "kemerovo", "yaroslavl", "leningrad"} and not hourly["load_history_last_month"].astype(str).eq(expected_history_month).all():
         raise ValueError("Снимок нарушает правило M-2 для факта и зависимой истории")
-    if region_code == "amur":
+    if region_code in {"amur", "leningrad"}:
         displayed = hourly.display_percent
         if (not displayed.between(0, 100).all() or not displayed.eq(displayed.round()).all()
             or not group.display_percent.sum().eq(100).all() or displayed.sub(100 * hourly.probability).abs().gt(1).any()):
-            raise ValueError("Отображаемые вероятности Амурской области должны давать 100% в каждой строке")
+            raise ValueError(f"Отображаемые вероятности для {config.genitive} должны давать 100% в каждой строке")
+    if region_code == "amur":
         cold_start = hourly.date.lt("2025-03-01")
         history = hourly.load_history_last_month
         if (not history.loc[cold_start].isna().all()
