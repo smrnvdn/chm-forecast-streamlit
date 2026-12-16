@@ -147,11 +147,9 @@ def rate_text(values: pd.Series) -> str:
     return f"{int(values.sum())}/{len(values)} ({values.mean():.1%})" if len(values) else "—"
 
 with st.container(horizontal=True):
-    two_segments = verified.loc[verified.segment_count.eq(2)]
     st.metric("Замерных дней", f"{len(daily)}", border=True)
     st.metric("Попадание модели при двух попытках", rate_text(verified["hit_at_2"]), border=True)
     st.metric("2+2 на всех днях", rate_text(verified["hit_segment_2plus2"]), border=True)
-    st.metric("2+2 при двух участках", rate_text(two_segments["hit_segment_2plus2"]), border=True)
 
 if verified.empty:
     if region.month_ahead_scenario:

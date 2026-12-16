@@ -32,7 +32,7 @@ class KemerovoReleaseTests(unittest.TestCase):
         self.assertEqual([v.value for v in app.metric[:3]],['183','149/183 (81.4%)','163/183 (89.1%)'])
         app.multiselect(key='forecast_months_kemerovo').set_value([pd.Timestamp('2026-07-01')]).run()
         self.assertFalse(app.exception)
-        self.assertEqual([v.value for v in app.metric],['23','18/23 (78.3%)','18/23 (78.3%)','—'])
+        self.assertEqual([v.value for v in app.metric],['23','18/23 (78.3%)','18/23 (78.3%)'])
         self.assertEqual(len(app.dataframe[0].value),23)
 
 if __name__=='__main__':unittest.main()

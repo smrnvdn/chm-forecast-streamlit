@@ -217,7 +217,7 @@ class DashboardTests(unittest.TestCase):
         months = app.multiselect(key="forecast_months_leningrad")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
         self.assertEqual(len(months.options), 24)
-        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—"])
         matrix = app.dataframe[0].value
         self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (13, "01.12", "17.12"))
         self.assertEqual(matrix.iloc[-1][["11:00", "12:00", "17:00", "18:00"]].tolist(), ["1%", "3%", "37%", "57%"])
@@ -267,6 +267,9 @@ class DashboardTests(unittest.TestCase):
                 expected = code if code in visible else visible[0]
                 self.assertEqual(app.selectbox[0].value, expected)
                 self.assertEqual(app.query_params["region"], [expected])
+                self.assertEqual([metric.label for metric in app.metric], [
+                    "Замерных дней", "Попадание модели при двух попытках", "2+2 на всех днях",
+                ])
 
     def test_kemerovo_december_display_ends_on_december_17(self) -> None:
         app = self.make_app()
@@ -274,7 +277,7 @@ class DashboardTests(unittest.TestCase):
         app.run()
         matrix = app.dataframe[0].value
         self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (10, "04.12", "17.12"))
-        self.assertEqual([metric.value for metric in app.metric], ["10", "—", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["10", "—", "—"])
         self.assertTrue(any("с 4 по 17 декабря" in caption.value for caption in app.caption))
         shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
         self.assertTrue(shown.sum(axis=1).eq(100).all())
@@ -282,11 +285,11 @@ class DashboardTests(unittest.TestCase):
     @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_direct_region_links_and_invalid_region(self) -> None:
         september_metrics = {
-            "sverdlovsk": ["22", "14/22 (63.6%)", "17/22 (77.3%)", "17/22 (77.3%)"],
-            "volgograd": ["22", "7/22 (31.8%)", "10/22 (45.5%)", "10/22 (45.5%)"],
-            "perm": ["22", "6/22 (27.3%)", "12/22 (54.5%)", "12/22 (54.5%)"],
-            "vologda": ["22", "9/22 (40.9%)", "14/22 (63.6%)", "14/22 (63.6%)"],
-            "kemerovo": ["22", "21/22 (95.5%)", "21/22 (95.5%)", "21/22 (95.5%)"],
+            "sverdlovsk": ["22", "14/22 (63.6%)", "17/22 (77.3%)"],
+            "volgograd": ["22", "7/22 (31.8%)", "10/22 (45.5%)"],
+            "perm": ["22", "6/22 (27.3%)", "12/22 (54.5%)"],
+            "vologda": ["22", "9/22 (40.9%)", "14/22 (63.6%)"],
+            "kemerovo": ["22", "21/22 (95.5%)", "21/22 (95.5%)"],
         }
         for code in september_metrics:
             with self.subTest(region=code):
@@ -332,12 +335,12 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.exception)
         past = [pd.Timestamp(f"2026-{m:02}-01") for m in range(1, 9)]
         app.multiselect(key="forecast_months_sverdlovsk").set_value(past).run()
-        self.assertEqual([m.value for m in app.metric], ["161", "90/161 (55.9%)", "100/161 (62.1%)", "61/104 (58.7%)"])
+        self.assertEqual([m.value for m in app.metric], ["161", "90/161 (55.9%)", "100/161 (62.1%)"])
 
         app.selectbox(key="forecast_region").select("volgograd").run()
         app.multiselect(key="forecast_months_volgograd").set_value(past).run()
         self.assertFalse(app.exception)
-        self.assertEqual([m.value for m in app.metric], ["161", "82/161 (50.9%)", "94/161 (58.4%)", "62/104 (59.6%)"])
+        self.assertEqual([m.value for m in app.metric], ["161", "82/161 (50.9%)", "94/161 (58.4%)"])
         self.assertEqual(app.query_params["region"], ["volgograd"])
 
         app.multiselect(key="forecast_months_volgograd").set_value([pd.Timestamp("2026-08-01")]).run()
@@ -379,11 +382,11 @@ class DashboardTests(unittest.TestCase):
         months = app.multiselect(key="forecast_months_amur")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
         self.assertEqual(len(months.options), 24)
-        self.assertEqual([m.value for m in app.metric], ["19", "—", "—", "—"])
+        self.assertEqual([m.value for m in app.metric], ["19", "—", "—"])
         self.assertTrue(any("4 по 30 декабря" in caption.value for caption in app.caption))
         self.assertEqual(len(app.radio), 0)
         months.set_value([pd.Timestamp("2026-10-01")]).run()
-        self.assertEqual([m.value for m in app.metric], ["22", "12/22 (54.5%)", "16/22 (72.7%)", "16/22 (72.7%)"])
+        self.assertEqual([m.value for m in app.metric], ["22", "12/22 (54.5%)", "16/22 (72.7%)"])
         october_matrix = app.dataframe[0].value
         self.assertEqual(len(october_matrix), 22)
         self.assertEqual(int(october_matrix.apply(lambda column: column.str.contains("✓")).sum().sum()), 16)
@@ -391,7 +394,7 @@ class DashboardTests(unittest.TestCase):
 
         months.set_value([pd.Timestamp("2026-09-01")]).run()
         self.assertFalse(app.exception)
-        self.assertEqual([m.value for m in app.metric], ["22", "18/22 (81.8%)", "21/22 (95.5%)", "21/22 (95.5%)"])
+        self.assertEqual([m.value for m in app.metric], ["22", "18/22 (81.8%)", "21/22 (95.5%)"])
         self.assertEqual(int(app.dataframe[0].value.apply(lambda column: column.str.startswith("✓ ")).sum().sum()), 21)
 
         app.multiselect(key="forecast_months_amur").set_value(
@@ -430,7 +433,7 @@ class DashboardTests(unittest.TestCase):
         app.run()
         app.multiselect(key="forecast_months_vologda").set_value([pd.Timestamp("2026-09-01")]).run()
         self.assertFalse(app.exception)
-        self.assertEqual([m.value for m in app.metric], ["22", "9/22 (40.9%)", "14/22 (63.6%)", "14/22 (63.6%)"])
+        self.assertEqual([m.value for m in app.metric], ["22", "9/22 (40.9%)", "14/22 (63.6%)"])
         self.assertEqual(app.dataframe[0].value.shape, (22, 14))
         marked_hits = app.dataframe[0].value.apply(lambda column: column.astype(str).str.startswith("✓ ")).sum().sum()
         self.assertEqual(int(marked_hits), 14)

@@ -47,7 +47,7 @@ class NizhnyNovgorodReleaseTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
         self.assertIn("Нижегородской области", app.title[0].value)
-        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—"])
         captions = [item.value for item in app.caption]
         self.assertTrue(any("1–16 декабря" in caption and "ретроспективный" in caption for caption in captions))
         self.assertTrue(any("17 декабря" in caption and "20:55 МСК" in caption for caption in captions))
