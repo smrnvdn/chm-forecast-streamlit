@@ -64,5 +64,5 @@ def overlay_month_ahead(hourly: pd.DataFrame, code: str) -> pd.DataFrame:
             order = (raw - rounded).sort_values(ascending=False, kind="stable").index
             rounded.loc[order[:remaining]] += 1
             scenario.loc[group.index, "display_percent"] = rounded
-    original = hourly.loc[~hourly.date.dt.to_period("M").eq("2026-12")]
+    original = hourly.loc[~hourly.date.isin(scenario.date)]
     return pd.concat([original, scenario], ignore_index=True, sort=False)

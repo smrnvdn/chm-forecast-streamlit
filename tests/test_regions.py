@@ -90,10 +90,10 @@ class RegionSnapshotTests(unittest.TestCase):
                 )
                 current_2026 = hourly.loc[hourly.date.dt.year.eq(2026)]
                 current_2026_daily = daily.loc[daily.date.dt.year.eq(2026)]
-                self.assertEqual(len(current_2026_daily), 226)
-                self.assertEqual(len(current_2026), 2323 if code == "kemerovo" else 2752)
+                self.assertEqual(len(current_2026_daily), 229 if code == "kemerovo" else 226)
+                self.assertEqual(len(current_2026), 2356 if code == "kemerovo" else 2752)
                 matrix = forecast_matrix(hourly, REGIONS[code].score_kind)
-                self.assertEqual(matrix.shape, (290, 17 if code == "kemerovo" else 14))
+                self.assertEqual(matrix.shape, (293, 17) if code == "kemerovo" else (290, 14))
                 september = hourly.loc[hourly.date.dt.month.eq(9)]
                 self.assertEqual(september.date.nunique(), 22)
                 self.assertTrue(september.fact_available.all())
@@ -271,14 +271,16 @@ class DashboardTests(unittest.TestCase):
                     "Замерных дней", "Попадание модели при двух попытках", "2+2 на всех днях",
                 ])
 
-    def test_kemerovo_december_display_ends_on_december_17(self) -> None:
+    def test_kemerovo_december_display_includes_reconstructed_days(self) -> None:
         app = self.make_app()
         app.query_params["region"] = "kemerovo"
         app.run()
         matrix = app.dataframe[0].value
-        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (10, "04.12", "17.12"))
-        self.assertEqual([metric.value for metric in app.metric], ["10", "—", "—"])
+        dates = pd.bdate_range("2026-12-01", "2026-12-17").strftime("%d.%m").tolist()
+        self.assertEqual(matrix.index.str[:5].tolist(), dates)
+        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—"])
         self.assertTrue(any("с 4 по 17 декабря" in caption.value for caption in app.caption))
+        self.assertTrue(any("За 1–3 декабря прогноз восстановлен" in caption.value for caption in app.caption))
         shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
         self.assertTrue(shown.sum(axis=1).eq(100).all())
 
@@ -303,7 +305,7 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(REGIONS[code].genitive, app.title[0].value)
                 self.assertEqual(app.query_params["region"], [code])
                 self.assertEqual(app.query_params["other"], ["preserved"])
-                self.assertEqual(app.metric[0].value, "10" if code == "kemerovo" else "19")
+                self.assertEqual(app.metric[0].value, "13" if code == "kemerovo" else "19")
                 self.assertEqual(app.metric[1].value, "—")
                 self.assertEqual(app.multiselect(key=f"forecast_months_{code}").value, [pd.Timestamp("2026-12-01")])
                 last_day = 17 if code == "kemerovo" else 30

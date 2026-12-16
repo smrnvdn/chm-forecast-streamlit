@@ -1,0 +1,70 @@
+{
+  "region": "kemerovo",
+  "basis": "retrospective_reconstruction_from_archived_next_day_weather",
+  "reconstructed_at_utc": "2026-12-16T18:57:39.991732+00:00",
+  "history_cutoff": "2026-10-31",
+  "max_load_fact_date": "2026-10-30",
+  "model_sha256": "1d0294210b33c6b288d344b95cb9f269acead038e32cf719550d0ab48d3d27cb",
+  "historical_dataset_sha256": "32f26671c9d70b5ec89241297a69601d1b93e02ec2db2686a1fb34d0b6511220",
+  "october_fact_sha256": "ba44f1fd2890e40b2ece654e49479f639f1d2ce4a3ca5519e89d98d6c9a3ad05",
+  "calendar_and_plan_validated": true,
+  "so_ups_plan_sha256": "e8211ade2331be4a6da09755ab19853d1ccf74cbbad5970b809a6f032f746fde",
+  "calendar_sha256": "84bee6de7a19f5cd599488671d377936f749afe87621c7a84f3951e511531d01",
+  "actual_hours_available": false,
+  "dec4_published_next_day_scores_reproduced": true,
+  "rounded_probability_sum_per_day": 100,
+  "rows": 33,
+  "days": [
+    {
+      "date": "2026-12-01",
+      "model_run_utc": "2026-11-30T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?latitude=55.2717&longitude=86.11&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&models=ecmwf_ifs025&run=2026-11-30T00%3A00",
+      "collected_at_utc": "2026-12-16T18:56:18.4662538+00:00",
+      "sha256": "8adc6c0322197575dd81b1438a5be847eafef74614d4c9802371a86073689146",
+      "selected_hours": [
+        6,
+        7,
+        14,
+        15
+      ],
+      "top2": [
+        14,
+        15
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "model_run_utc": "2026-12-01T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?latitude=55.2717&longitude=86.11&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&models=ecmwf_ifs025&run=2026-12-01T00%3A00",
+      "collected_at_utc": "2026-12-16T18:56:19.8829101+00:00",
+      "sha256": "b172cde076f3ea0786b570c207dc8db16d94c59689e9011380986403ee837f5d",
+      "selected_hours": [
+        6,
+        7,
+        14,
+        15
+      ],
+      "top2": [
+        14,
+        15
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "model_run_utc": "2026-12-02T00:00:00+00:00",
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast?latitude=55.2717&longitude=86.11&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Europe%2FMoscow&wind_speed_unit=ms&models=ecmwf_ifs025&run=2026-12-02T00%3A00",
+      "collected_at_utc": "2026-12-16T18:56:21.3019654+00:00",
+      "sha256": "2c96914af4381e894ec9c7b1fbdb31ad5f63f13640152ae2f170d49b62e1f898",
+      "selected_hours": [
+        6,
+        7,
+        14,
+        15
+      ],
+      "top2": [
+        14,
+        15
+      ]
+    }
+  ]
+}
