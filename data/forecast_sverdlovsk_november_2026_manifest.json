@@ -137,5 +137,24 @@
     "rounded_percent_sum": 100,
     "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved.",
     "september_ural_load_missing": true
-  }
+  },
+  "november_actual_source": {
+    "region": "Свердловская область",
+    "source_url": "https://www.eens.ru/upload/Files/202612/AABAVyVp8BU.xlsx",
+    "source_file": "sverdlovsk_eens.xlsx",
+    "source_sha256": "a852b551aa7c5ca88c33a1847dcdea5b28104f1b6af6fe54b68bc0acdc5c25f2",
+    "source_saved_at_utc": "2026-12-16T17:45:24.405109+00:00"
+  },
+  "november_actual_days": 20,
+  "november_hit_at_2": {
+    "hits": 16,
+    "denominator": 20,
+    "percent": 80.0
+  },
+  "november_hit_segment_2plus2": {
+    "hits": 18,
+    "denominator": 20,
+    "percent": 90.0
+  },
+  "november_labeled_snapshot_sha256": "55c82715e4c88ac062b4f672e4b7022f48dcf9cd431943fe46bd34f686653a6a"
 }

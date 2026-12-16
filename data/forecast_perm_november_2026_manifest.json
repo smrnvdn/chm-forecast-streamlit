@@ -73,5 +73,24 @@
     "archived_prefix_unchanged": true,
     "rounded_percent_sum": 100,
     "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
-  }
+  },
+  "november_actual_source": {
+    "region": "Пермский край",
+    "source_url": "https://permenergosbyt.ru/system/storage/download/business/predelnye-urovni-nereguliruemyh-tsen/predelnie_ceni_za_11_26.xlsx",
+    "source_file": "perm_pricing_nov.xlsx",
+    "source_sha256": "9c5eeb99e2549d561b44d5e9e8fe8afac2729ec5d4e7af7eae5b8225165d9ea5",
+    "source_saved_at_utc": "2026-12-16T17:53:54.256140+00:00"
+  },
+  "november_actual_days": 20,
+  "november_hit_at_2": {
+    "hits": 19,
+    "denominator": 20,
+    "percent": 95.0
+  },
+  "november_hit_segment_2plus2": {
+    "hits": 19,
+    "denominator": 20,
+    "percent": 95.0
+  },
+  "november_labeled_snapshot_sha256": "ff159e8330306da49d7ad9f51917b2aba7032c09efb20492f24b9f69cbb839e5"
 }

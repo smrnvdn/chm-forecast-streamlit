@@ -513,5 +513,24 @@
     "archived_prefix_unchanged": true,
     "rounded_percent_sum": 100,
     "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
-  }
+  },
+  "november_actual_source": {
+    "region": "Вологодская область",
+    "source_url": "https://sevesk.ru/upload/iblock/6da/50a3w2z85saxeekw8attywk56b5txt33/%D0%A7%D0%B0%D1%81%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D1%80%D0%B0%D1%81%D1%87%D0%B5%D1%82%D0%B0%20%D1%84%D0%B0%D0%BA%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B9%20%D0%B2%D0%B5%D0%BB%D0%B8%D1%87%D0%B8%D0%BD%D1%8B%20%D0%BC%D0%BE%D1%89%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%BD%D0%B0%20%D1%80%D0%BE%D0%B7%D0%BD%D0%B8%D1%87%D0%BD%D0%BE%D0%BC%20%D1%80%D1%8B%D0%BD%D0%BA%D0%B5%20%28%D0%BD%D0%BE%D1%8F%D0%B1%D1%80%D1%8C%202026%29.pdf",
+    "source_file": "vologda_sevesk.pdf",
+    "source_sha256": "7ed2e0dc912c800518327cf26588be7c4e569cd2641436fda40b68011ebeee9b",
+    "source_saved_at_utc": "2026-12-16T17:50:03.593471+00:00"
+  },
+  "november_actual_days": 20,
+  "november_hit_at_2": {
+    "hits": 11,
+    "denominator": 20,
+    "percent": 55.0
+  },
+  "november_hit_segment_2plus2": {
+    "hits": 19,
+    "denominator": 20,
+    "percent": 95.0
+  },
+  "november_labeled_snapshot_sha256": "d57b083ab92b3851937ca0aefaf83177b0802028a011841a203d266cef216c27"
 }

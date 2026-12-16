@@ -101,5 +101,24 @@
     "archived_prefix_unchanged": true,
     "rounded_percent_sum": 100,
     "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
-  }
+  },
+  "november_actual_source": {
+    "region": "Волгоградская область",
+    "source_url": "https://ruses.ru/upload/iblock/230/qban4hgdnytyds6jsugjbf3o5x3et8ad/Volgogradsk2026.xlsx",
+    "source_file": "volgograd_ruses.xlsx",
+    "source_sha256": "4c0d7924965d5125d77571a57182cd27fabf2b1fe9cee288ceddbaa6236d630f",
+    "source_saved_at_utc": "2026-12-16T17:45:24.333081+00:00"
+  },
+  "november_actual_days": 20,
+  "november_hit_at_2": {
+    "hits": 10,
+    "denominator": 20,
+    "percent": 50.0
+  },
+  "november_hit_segment_2plus2": {
+    "hits": 17,
+    "denominator": 20,
+    "percent": 85.0
+  },
+  "november_labeled_snapshot_sha256": "a4fa50d90d58ea9fdf0dd373bce4b1eb3a724c3b336af0fbf796c75587221014"
 }

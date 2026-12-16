@@ -87,5 +87,24 @@
     "archived_prefix_unchanged": true,
     "rounded_percent_sum": 100,
     "notes": "Observed weather proxy; historical as-issued input editions not proven; score and selections preserved."
-  }
+  },
+  "november_actual_source": {
+    "region": "Кемеровская область",
+    "source_url": "https://www.mef.ru/upload/iblock/8b3/0ufbqfvbg14hl9ob712lho9noem0narg.xlsx",
+    "source_file": "kemerovo_mef.xlsx",
+    "source_sha256": "3a75606a4414f585cbc68064f47714ed1f56d1ff2e80d154e725c6627a72428d",
+    "source_saved_at_utc": "2026-12-16T17:45:24.770349+00:00"
+  },
+  "november_actual_days": 20,
+  "november_hit_at_2": {
+    "hits": 18,
+    "denominator": 20,
+    "percent": 90.0
+  },
+  "november_hit_segment_2plus2": {
+    "hits": 19,
+    "denominator": 20,
+    "percent": 95.0
+  },
+  "november_labeled_snapshot_sha256": "a9e6505a4ba98daae3333d07f32e013fa1dc0993d87b7401ae5f8725bc7ecdef"
 }
