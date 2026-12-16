@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 from streamlit.testing.v1 import AppTest
@@ -110,7 +111,7 @@ class RegionSnapshotTests(unittest.TestCase):
                 self.assertEqual(set(september.market_hour), september_hours)
                 self.assertTrue(september.groupby("date").is_predicted.sum().eq(4).all())
                 self.assertEqual(len(forecast_matrix(september, "probability").attrs["actual_cells"]), 22)
-                self.assertEqual(len(matrix.attrs["actual_cells"]), 269)
+                self.assertEqual(len(matrix.attrs["actual_cells"]), 289)
                 october = hourly.loc[hourly.month.eq("2026-10")]
                 self.assertEqual(october.date.nunique(), 22)
                 self.assertTrue(october.fact_available.all())
@@ -123,8 +124,8 @@ class RegionSnapshotTests(unittest.TestCase):
     def test_volgograd_frozen_metrics_and_market_hour_mapping(self) -> None:
         hourly = validate_snapshot(pd.read_csv(snapshot_path("volgograd"), parse_dates=["date"]), "volgograd")
         daily = daily_summary(hourly)
-        daily = daily.loc[daily.date.dt.year.eq(2026)]
-        self.assertEqual((int(daily.hit_at_2.sum()), int(daily.hit_segment_2plus2.sum())), (95, 110))
+        daily = daily.loc[daily.date.dt.year.eq(2026) & daily.fact_available]
+        self.assertEqual((len(daily), int(daily.hit_at_2.sum()), int(daily.hit_segment_2plus2.sum())), (225, 105, 127))
         self.assertEqual(int(hourly.market_hour.min()), 8)
         self.assertEqual(int(hourly.market_hour.max()), 21)
         self.assertIn("probability", hourly.columns)
@@ -145,8 +146,8 @@ class RegionSnapshotTests(unittest.TestCase):
     def test_perm_frozen_metrics_and_calibration_preserves_picks(self) -> None:
         hourly = validate_snapshot(pd.read_csv(snapshot_path("perm"), parse_dates=["date"]), "perm")
         daily = daily_summary(hourly)
-        daily = daily.loc[daily.date.dt.year.eq(2026)]
-        self.assertEqual((int(daily.hit_at_2.sum()), int(daily.hit_segment_2plus2.sum())), (115, 135))
+        daily = daily.loc[daily.date.dt.year.eq(2026) & daily.fact_available]
+        self.assertEqual((len(daily), int(daily.hit_at_2.sum()), int(daily.hit_segment_2plus2.sum())), (225, 134, 154))
         self.assertEqual(sorted(hourly.loc[hourly.date.dt.year.eq(2026), "month"].unique()), [f"2026-{m:02}" for m in range(1, 13)])
         self.assertTrue((hourly.load_history_last_month == (hourly.date.dt.to_period("M") - 2).astype(str)).all())
         for (_, _), part in hourly.groupby(["date", "segment"]):
@@ -253,6 +254,32 @@ class DashboardTests(unittest.TestCase):
     def make_app(self) -> AppTest:
         return AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=20)
 
+    def test_dashboard_only_opens_visible_regions(self) -> None:
+        visible = ("nizhny_novgorod", "leningrad", "yaroslavl", "kemerovo")
+        for code in (*REGIONS, "unknown"):
+            with self.subTest(region=code):
+                app = self.make_app()
+                app.query_params["region"] = code
+                app.run()
+                self.assertFalse(app.exception)
+                self.assertFalse(app.error)
+                self.assertEqual(app.selectbox[0].options, [REGIONS[region].name for region in visible])
+                expected = code if code in visible else visible[0]
+                self.assertEqual(app.selectbox[0].value, expected)
+                self.assertEqual(app.query_params["region"], [expected])
+
+    def test_kemerovo_december_display_ends_on_december_17(self) -> None:
+        app = self.make_app()
+        app.query_params["region"] = "kemerovo"
+        app.run()
+        matrix = app.dataframe[0].value
+        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (10, "04.12", "17.12"))
+        self.assertEqual([metric.value for metric in app.metric], ["10", "—", "—", "—"])
+        self.assertTrue(any("с 4 по 17 декабря" in caption.value for caption in app.caption))
+        shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
+        self.assertTrue(shown.sum(axis=1).eq(100).all())
+
+    @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_direct_region_links_and_invalid_region(self) -> None:
         september_metrics = {
             "sverdlovsk": ["22", "14/22 (63.6%)", "17/22 (77.3%)", "17/22 (77.3%)"],
@@ -273,10 +300,11 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(REGIONS[code].genitive, app.title[0].value)
                 self.assertEqual(app.query_params["region"], [code])
                 self.assertEqual(app.query_params["other"], ["preserved"])
-                self.assertEqual(app.metric[0].value, "19")
+                self.assertEqual(app.metric[0].value, "10" if code == "kemerovo" else "19")
                 self.assertEqual(app.metric[1].value, "—")
                 self.assertEqual(app.multiselect(key=f"forecast_months_{code}").value, [pd.Timestamp("2026-12-01")])
-                self.assertTrue(any("4 по 30 декабря" in caption.value for caption in app.caption))
+                last_day = 17 if code == "kemerovo" else 30
+                self.assertTrue(any(f"4 по {last_day} декабря" in caption.value for caption in app.caption))
                 app.multiselect(key=f"forecast_months_{code}").set_value([pd.Timestamp("2026-09-01")]).run()
                 self.assertEqual([m.value for m in app.metric], september_metrics[code])
                 q4_2025_labels = {month_label(pd.Timestamp(f"2025-{month:02}-01")) for month in (10, 11, 12)}
@@ -289,6 +317,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(app.selectbox(key="forecast_region").value, "sverdlovsk")
         self.assertEqual(app.query_params["region"], ["sverdlovsk"])
 
+    @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_url_change_in_existing_session(self) -> None:
         app = self.make_app().run()
         app.query_params["region"] = "perm"
@@ -297,6 +326,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(app.selectbox(key="forecast_region").value, "perm")
         self.assertEqual([m.value for m in app.metric[:3]], ["19", "—", "—"])
 
+    @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_switching_regions_preserves_each_snapshot(self) -> None:
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=20).run()
         self.assertFalse(app.exception)
@@ -328,6 +358,7 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.metric[0].value, "21")
 
+    @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_mixed_months_count_all_published_facts(self) -> None:
         app = self.make_app().run()
         app.multiselect(key="forecast_months_sverdlovsk").set_value([pd.Timestamp(f"2026-{m:02}-01") for m in range(1, 10)]).run()
@@ -338,6 +369,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual([m.value for m in app.metric[:3]], ["205", "119/205 (58.0%)", "132/205 (64.4%)"])
         self.assertFalse(any("183 из 205" in caption.value for caption in app.caption))
 
+    @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_amur_opens_october_and_can_compare_september(self) -> None:
         app = self.make_app()
         app.query_params["region"] = "amur"
@@ -391,6 +423,7 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(raw, scaled)
         self.assertTrue(oct_hours.forecast_issued_at.isna().all())
 
+    @patch("src.forecast_data.VISIBLE_REGIONS", tuple(REGIONS))
     def test_vologda_months_metrics_and_september_matrix(self) -> None:
         app = self.make_app()
         app.query_params["region"] = "vologda"

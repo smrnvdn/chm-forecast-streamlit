@@ -5,7 +5,9 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from src.forecast_data import REGIONS, available_months, daily_summary, month_label, snapshot_path, validate_snapshot
+from src.forecast_data import (
+    REGIONS, VISIBLE_REGIONS, available_months, daily_summary, month_label, snapshot_path, validate_snapshot,
+)
 from src.month_ahead import SCENARIO, overlay_month_ahead
 from src.presentation import forecast_matrix, style_matrix
 
@@ -25,6 +27,8 @@ def load_forecast_snapshot(region_code: str, file_mtime_ns: int, scenario_mtime_
     if REGIONS[region_code].uses_month_ahead:
         hourly = overlay_month_ahead(hourly, region_code)
     hourly = validate_snapshot(hourly, region_code)
+    if region_code == "kemerovo":
+        hourly = hourly.loc[~hourly["date"].between("2026-12-18", "2026-12-31")].copy()
     hourly["month_start"] = hourly["date"].dt.to_period("M").dt.to_timestamp()
     return hourly
 
@@ -33,29 +37,32 @@ def load_forecast_snapshot(region_code: str, file_mtime_ns: int, scenario_mtime_
 # and removes the default value. Explicit sync keeps stable ASCII region URLs
 # for every selection, including the first region, without changing labels.
 url_region = st.query_params.get("region")
-if url_region not in REGIONS:
-    url_region = next(iter(REGIONS))
+if url_region not in VISIBLE_REGIONS:
+    url_region = VISIBLE_REGIONS[0]
     st.query_params["region"] = url_region
-if st.session_state.get("_region_url") != url_region:
+if (
+    st.session_state.get("_region_url") != url_region
+    or st.session_state.get("forecast_region") not in VISIBLE_REGIONS
+):
     st.session_state["forecast_region"] = url_region
     st.session_state["_region_url"] = url_region
 
 
 def sync_region_url() -> None:
     selected = st.session_state["forecast_region"]
-    if selected in REGIONS:
+    if selected in VISIBLE_REGIONS:
         st.query_params["region"] = selected
         st.session_state["_region_url"] = selected
 
 
 region_code = st.selectbox(
     "Регион",
-    options=tuple(REGIONS),
+    options=VISIBLE_REGIONS,
     format_func=lambda code: REGIONS[code].name,
     key="forecast_region",
     on_change=sync_region_url,
 )
-if region_code not in REGIONS:
+if region_code not in VISIBLE_REGIONS:
     st.error("Неизвестный регион")
     st.stop()
 region = REGIONS[region_code]
@@ -97,16 +104,17 @@ daily = daily_summary(hourly)
 matrix = forecast_matrix(hourly, region.score_kind)
 verified = daily.loc[daily.fact_available]
 
-if region.uses_month_ahead and pd.Timestamp("2026-12-01") in selected_months:
+december = daily.loc[daily.month_start.eq(pd.Timestamp("2026-12-01"))]
+if region.uses_month_ahead and not december.empty:
     detail = "В расчёте использован прогноз погоды"
     if region_code in {"sverdlovsk", "volgograd", "vologda", "amur"}:
         detail += " и прогнозные оценки рыночных показателей"
     if region_code == "sverdlovsk":
         st.caption("Показаны рабочие дни с 4 по 30 декабря. Прогноз на 4 декабря сформирован 3 декабря, на 7–30 декабря — 4 декабря. " + detail + ".")
     else:
-        st.caption("Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с 4 по 30 декабря. " + detail + ".")
-elif not region.month_ahead_scenario and pd.Timestamp("2026-12-01") in selected_months:
-    december = daily.loc[daily.month_start.eq(pd.Timestamp("2026-12-01"))]
+        start, end = december.date.min().day, december.date.max().day
+        st.caption(f"Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с {start} по {end} декабря. " + detail + ".")
+elif not region.month_ahead_scenario and not december.empty:
     if "forecast_status" in december and december.forecast_status.eq("hindcast_awaiting_label").any():
         retrospective = december.loc[december.forecast_status.eq("hindcast_awaiting_label"), "date"]
         st.caption(f"За {retrospective.min().day}–{retrospective.max().day} декабря показан ретроспективный пересчёт.")

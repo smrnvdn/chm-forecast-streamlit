@@ -165,6 +165,10 @@ REGIONS = {
 }
 
 
+# The dashboard temporarily shows a subset of the archived regions.
+VISIBLE_REGIONS = ("nizhny_novgorod", "leningrad", "yaroslavl", "kemerovo")
+
+
 def month_label(month: pd.Timestamp) -> str:
     """Return a readable Russian month name without a technical period code."""
     return f"{MONTH_NAMES[month.month - 1]} {month.year}"
