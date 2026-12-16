@@ -3,3 +3,4 @@ data/forecast_kemerovo_2026.csv text eol=lf
 data/forecast_amur_2026.csv text eol=lf
 data/forecast_yaroslavl_2026.csv -text whitespace=cr-at-eol
 data/forecast_leningrad_2026.csv -text whitespace=cr-at-eol
+data/forecast_nizhny_novgorod_2026.csv -text whitespace=cr-at-eol

@@ -106,8 +106,17 @@ if region.uses_month_ahead and pd.Timestamp("2026-12-01") in selected_months:
     else:
         st.caption("Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с 4 по 30 декабря. " + detail + ".")
 elif not region.month_ahead_scenario and pd.Timestamp("2026-12-01") in selected_months:
-    december = daily.loc[daily.month_start.eq(pd.Timestamp("2026-12-01")), "date"]
-    st.caption(f"Суточные прогнозы показаны на рабочие дни с {december.min().day} по {december.max().day} декабря.")
+    december = daily.loc[daily.month_start.eq(pd.Timestamp("2026-12-01"))]
+    if "forecast_status" in december and december.forecast_status.eq("hindcast_awaiting_label").any():
+        retrospective = december.loc[december.forecast_status.eq("hindcast_awaiting_label"), "date"]
+        st.caption(f"За {retrospective.min().day}–{retrospective.max().day} декабря показан ретроспективный пересчёт.")
+        prospective = december.loc[december.forecast_status.eq("next_day_local"), ["date", "forecast_issued_at"]]
+        for entry in prospective.itertuples(index=False):
+            issued = pd.Timestamp(entry.forecast_issued_at).tz_convert("Europe/Moscow")
+            st.caption(f"Прогноз на {entry.date.day} декабря рассчитан {issued:%d.%m} в {issued:%H:%M} МСК.")
+    else:
+        dates = december.date
+        st.caption(f"Суточные прогнозы показаны на рабочие дни с {dates.min().day} по {dates.max().day} декабря.")
 
 if "input_mode" in daily:
     reconstructed = daily.loc[daily.input_mode.eq("archived_input_reconstruction"), "date"]

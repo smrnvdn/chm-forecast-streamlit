@@ -148,6 +148,20 @@ REGIONS = {
         matrix_caption="В ячейках — оценочные вероятности часа максимума. Синим выделены часы по правилу 2+2, зелёным — опубликованный фактический максимум. Галочка отмечает попадание.",
         month_ahead_scenario=False,
     ),
+    "nizhny_novgorod": RegionConfig(
+        name="Нижегородская область",
+        genitive="Нижегородской области",
+        snapshot_file="forecast_nizhny_novgorod_2026.csv",
+        model_label="Суточная модель с зональным планом",
+        score_kind="probability",
+        about_markdown="""Модель оценивает, на какой из замерных часов следующего рабочего дня придётся максимум потребления Нижегородской области. Она учитывает календарь, историю часов максимума, прогноз погоды и суточный план потребления зоны «Центр». Если план задерживается, прогноз рассчитывается по календарю, истории и погоде.
+
+Оценочные вероятности по замерным часам каждого дня в сумме дают 100%. При двух попытках выбираются два наиболее вероятных часа дня. Режим 2+2 выбирает два часа в каждом замерном интервале.
+
+Синим выделен выбор по правилу 2+2, зелёным — опубликованный фактический максимум. Галочка отмечает попадание по правилу 2+2. Все часы указаны по Москве.""",
+        matrix_caption="В ячейках — оценочная вероятность часа максимума. Синим выделены часы по правилу 2+2, зелёным — опубликованный фактический максимум. Галочка отмечает попадание.",
+        month_ahead_scenario=False,
+    ),
 }
 
 
@@ -220,7 +234,7 @@ def validate_snapshot(hourly: pd.DataFrame, region_code: str) -> pd.DataFrame:
     # The Sverdlovsk archive was rebuilt under this contract and keeps a
     # row-level audit field. Older regional archives may not expose that
     # historical metadata for completed months, so do not reject them here.
-    if region_code in {"sverdlovsk", "vologda", "kemerovo", "yaroslavl", "leningrad"} and not hourly["load_history_last_month"].astype(str).eq(expected_history_month).all():
+    if region_code in {"sverdlovsk", "vologda", "kemerovo", "yaroslavl", "leningrad", "nizhny_novgorod"} and not hourly["load_history_last_month"].astype(str).eq(expected_history_month).all():
         raise ValueError("Снимок нарушает правило M-2 для факта и зависимой истории")
     if region_code in {"amur", "leningrad"}:
         displayed = hourly.display_percent

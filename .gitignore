@@ -19,6 +19,7 @@ outputs/
 !data/forecast_amur_2026.csv
 !data/forecast_yaroslavl_2026.csv
 !data/forecast_leningrad_2026.csv
+!data/forecast_nizhny_novgorod_2026.csv
 *.log
 .discovery-bin/
 
