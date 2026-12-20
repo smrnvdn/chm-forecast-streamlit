@@ -21,16 +21,19 @@ class NizhnyNovgorodReleaseTests(unittest.TestCase):
         self.assertFalse(REGIONS[code].uses_month_ahead)
         hourly = validate_snapshot(pd.read_csv(path, parse_dates=["date"], float_precision="round_trip"), code)
         daily = daily_summary(hourly)
-        self.assertEqual((len(daily), len(hourly)), (485, 5911))
+        self.assertEqual((len(daily), len(hourly)), (488, 5947))
         labeled = daily.loc[daily.fact_available]
         for year, expected in ((2025, (247, 200, 204)), (2026, (225, 180, 184))):
             period = labeled.loc[labeled.date.dt.year.eq(year)]
             self.assertEqual((len(period), period.hit_at_2.sum(), period.hit_segment_2plus2.sum()), expected)
         december = daily.loc[daily.date.ge("2026-12-01")]
-        self.assertEqual(len(december), 13)
-        self.assertEqual(december.date.max(), pd.Timestamp("2026-12-17"))
-        self.assertTrue(december.iloc[:-1].forecast_status.eq("hindcast_awaiting_label").all())
-        self.assertEqual(december.iloc[-1].forecast_status, "next_day_local")
+        self.assertEqual(len(december), 16)
+        self.assertEqual(december.date.max(), pd.Timestamp("2026-12-22"))
+        self.assertEqual(december.forecast_status.value_counts().to_dict(), {"hindcast_awaiting_label": 13, "next_day_local": 2, "preliminary_future": 1})
+        self.assertEqual(december.loc[december.date.eq("2026-12-18"), "forecast_status"].item(), "hindcast_awaiting_label")
+        self.assertEqual(december.loc[december.date.eq("2026-12-21"), "forecast_status"].item(), "next_day_local")
+        self.assertEqual(december.loc[december.date.eq("2026-12-22"), "forecast_status"].item(), "preliminary_future")
+        self.assertEqual(december.loc[december.date.eq("2026-12-22"), "input_mode"].item(), "day_top2")
         self.assertFalse(december.fact_available.any())
         self.assertTrue(december[["hit_at_2", "hit_segment_2plus2"]].isna().all().all())
         matrix = forecast_matrix(hourly, "probability")
@@ -47,8 +50,11 @@ class NizhnyNovgorodReleaseTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
         self.assertIn("Нижегородской области", app.title[0].value)
-        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["16", "—", "—"])
         captions = [item.value for item in app.caption]
         self.assertTrue(any("1–16 декабря" in caption and "ретроспективный" in caption for caption in captions))
         self.assertTrue(any("17 декабря" in caption and "20:55 МСК" in caption for caption in captions))
-        self.assertEqual(len(app.dataframe[0].value), 13)
+        self.assertTrue(any("18 декабря" in caption and "ретроспективный" in caption for caption in captions))
+        self.assertTrue(any("21 декабря" in caption and "20.12" in caption for caption in captions))
+        self.assertTrue(any("22 декабря" in caption and "Предварительный" in caption for caption in captions))
+        self.assertEqual(len(app.dataframe[0].value), 16)

@@ -117,12 +117,20 @@ if not monthly_days.empty:
         st.caption(f"Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с {start} по {end} декабря. " + detail + ".")
 elif not region.month_ahead_scenario and not december.empty:
     if "forecast_status" in december and december.forecast_status.eq("hindcast_awaiting_label").any():
-        retrospective = december.loc[december.forecast_status.eq("hindcast_awaiting_label"), "date"]
-        st.caption(f"За {retrospective.min().day}–{retrospective.max().day} декабря показан ретроспективный пересчёт.")
-        prospective = december.loc[december.forecast_status.eq("next_day_local"), ["date", "forecast_issued_at"]]
-        for entry in prospective.itertuples(index=False):
-            issued = pd.Timestamp(entry.forecast_issued_at).tz_convert("Europe/Moscow")
-            st.caption(f"Прогноз на {entry.date.day} декабря рассчитан {issued:%d.%m} в {issued:%H:%M} МСК.")
+        groups = december.forecast_status.ne(december.forecast_status.shift()).cumsum()
+        for _, period in december.groupby(groups, sort=False):
+            status = period.forecast_status.iloc[0]
+            if status == "hindcast_awaiting_label":
+                first, last = period.date.min().day, period.date.max().day
+                days = str(first) if first == last else f"{first}–{last}"
+                st.caption(f"За {days} декабря показан ретроспективный пересчёт.")
+            elif status in {"next_day_local", "preliminary_future"}:
+                for entry in period[["date", "forecast_issued_at"]].itertuples(index=False):
+                    issued = pd.Timestamp(entry.forecast_issued_at).tz_convert("Europe/Moscow")
+                    if status == "preliminary_future":
+                        st.caption(f"Предварительный прогноз на {entry.date.day} декабря рассчитан {issued:%d.%m} в {issued:%H:%M} МСК по резервной модели. Ожидается суточный план потребления.")
+                    else:
+                        st.caption(f"Прогноз на {entry.date.day} декабря рассчитан {issued:%d.%m} в {issued:%H:%M} МСК.")
     else:
         dates = december.date
         st.caption(f"Суточные прогнозы показаны на рабочие дни с {dates.min().day} по {dates.max().day} декабря.")
