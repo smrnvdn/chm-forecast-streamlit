@@ -211,16 +211,19 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.error)
         self.assertEqual(app.selectbox(key="forecast_region").value, "leningrad")
         self.assertIn("Ленинградской области", app.title[0].value)
-        self.assertTrue(any("с 1 по 17 декабря" in caption.value for caption in app.caption))
-        self.assertTrue(any("01.12.2026–16.12.2026 восстановлены" in caption.value for caption in app.caption))
+        self.assertTrue(any("с 1 по 22 декабря" in caption.value for caption in app.caption))
+        self.assertTrue(any("01.12.2026–16.12.2026, 18.12.2026 восстановлены" in caption.value for caption in app.caption))
+        self.assertTrue(any("Предварительный прогноз на 22.12.2026" in caption.value for caption in app.caption))
         self.assertTrue(any("зоны «Запад»" in item.value for item in app.markdown))
         months = app.multiselect(key="forecast_months_leningrad")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
         self.assertEqual(len(months.options), 24)
-        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["16", "—", "—"])
         matrix = app.dataframe[0].value
-        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (13, "01.12", "17.12"))
-        self.assertEqual(matrix.iloc[-1][["11:00", "12:00", "17:00", "18:00"]].tolist(), ["1%", "3%", "37%", "57%"])
+        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (16, "01.12", "22.12"))
+        self.assertEqual(matrix.iloc[-4][["11:00", "12:00", "17:00", "18:00"]].tolist(), ["1%", "3%", "37%", "57%"])
+        self.assertEqual(matrix.iloc[-3:][["17:00", "18:00"]].values.tolist(), [["56%", "41%"], ["34%", "61%"], ["50%", "49%"]])
+        self.assertTrue(matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float)).sum(axis=1).eq(100).all())
         for year, month_count, expected in (
             (2025, 12, ["247", "203/247 (82.2%)", "211/247 (85.4%)"]),
             (2026, 11, ["225", "180/225 (80.0%)", "190/225 (84.4%)"]),

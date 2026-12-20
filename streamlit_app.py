@@ -136,12 +136,19 @@ if "weather_mode" in december:
         st.caption(f"За {restored.min().day}–{restored.max().day} декабря прогноз восстановлен по архивным прогнозам погоды.")
 
 if "input_mode" in daily:
-    reconstructed = daily.loc[daily.input_mode.eq("archived_input_reconstruction"), "date"]
-    if not reconstructed.empty:
-        first = reconstructed.min().strftime("%d.%m.%Y")
-        last = reconstructed.max().strftime("%d.%m.%Y")
-        dates = first if first == last else f"{first}–{last}"
-        st.caption(f"Прогнозы за {dates} восстановлены по архивным отчётам.")
+    ordered = daily.sort_values("date")
+    reconstructed = ordered.input_mode.eq("archived_input_reconstruction")
+    if reconstructed.any():
+        ranges = []
+        groups = reconstructed.ne(reconstructed.shift()).cumsum()
+        for _, dates in ordered.loc[reconstructed, "date"].groupby(groups):
+            first = dates.min().strftime("%d.%m.%Y")
+            last = dates.max().strftime("%d.%m.%Y")
+            ranges.append(first if first == last else f"{first}–{last}")
+        st.caption(f"Прогнозы за {', '.join(ranges)} восстановлены по архивным отчётам.")
+    preliminary = ordered.loc[ordered.input_mode.eq("preliminary_before_day_ahead"), "date"]
+    for day in preliminary:
+        st.caption(f"Предварительный прогноз на {day:%d.%m.%Y} рассчитан по прогнозу погоды до публикации суточного плана АТС.")
 
 if "input_mode" in daily or "weather_mode" in daily:
     historical_weather = pd.Series(False, index=daily.index)
