@@ -126,6 +126,9 @@ elif not region.month_ahead_scenario and not december.empty:
     else:
         dates = december.date
         st.caption(f"Суточные прогнозы показаны на рабочие дни с {dates.min().day} по {dates.max().day} декабря.")
+        if region_code == "yaroslavl":
+            for day in december.loc[december.input_mode.eq("preliminary_calendar_frequency"), "date"]:
+                st.caption(f"Прогноз на {day.day} декабря предварительный. Он рассчитан по истории максимумов без плана зоны «Центр».")
 
 if "weather_mode" in december:
     restored = december.loc[december.weather_mode.eq("archived_day_ahead_forecast"), "date"]
