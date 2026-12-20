@@ -211,9 +211,8 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.error)
         self.assertEqual(app.selectbox(key="forecast_region").value, "leningrad")
         self.assertIn("Ленинградской области", app.title[0].value)
-        self.assertTrue(any("с 1 по 22 декабря" in caption.value for caption in app.caption))
-        self.assertTrue(any("01.12.2026–16.12.2026, 18.12.2026 восстановлены" in caption.value for caption in app.caption))
-        self.assertTrue(any("Предварительный прогноз на 22.12.2026" in caption.value for caption in app.caption))
+        for extra_note in ("Суточные прогнозы показаны", "восстановлены по архивным отчётам", "Предварительный прогноз"):
+            self.assertFalse(any(extra_note in caption.value for caption in app.caption))
         self.assertTrue(any("зоны «Запад»" in item.value for item in app.markdown))
         months = app.multiselect(key="forecast_months_leningrad")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])

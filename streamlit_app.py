@@ -115,7 +115,7 @@ if not monthly_days.empty:
     else:
         start, end = monthly_days.date.min().day, monthly_days.date.max().day
         st.caption(f"Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с {start} по {end} декабря. " + detail + ".")
-elif not region.month_ahead_scenario and not december.empty:
+elif not region.month_ahead_scenario and not december.empty and region_code != "leningrad":
     if "forecast_status" in december and december.forecast_status.eq("hindcast_awaiting_label").any():
         groups = december.forecast_status.ne(december.forecast_status.shift()).cumsum()
         for _, period in december.groupby(groups, sort=False):
@@ -139,21 +139,6 @@ if "weather_mode" in december:
     restored = december.loc[december.weather_mode.eq("archived_day_ahead_forecast"), "date"]
     if not restored.empty:
         st.caption(f"За {restored.min().day}–{restored.max().day} декабря прогноз восстановлен по архивным прогнозам погоды.")
-
-if "input_mode" in daily:
-    ordered = daily.sort_values("date")
-    reconstructed = ordered.input_mode.eq("archived_input_reconstruction")
-    if reconstructed.any():
-        ranges = []
-        groups = reconstructed.ne(reconstructed.shift()).cumsum()
-        for _, dates in ordered.loc[reconstructed, "date"].groupby(groups):
-            first = dates.min().strftime("%d.%m.%Y")
-            last = dates.max().strftime("%d.%m.%Y")
-            ranges.append(first if first == last else f"{first}–{last}")
-        st.caption(f"Прогнозы за {', '.join(ranges)} восстановлены по архивным отчётам.")
-    preliminary = ordered.loc[ordered.input_mode.eq("preliminary_before_day_ahead"), "date"]
-    for day in preliminary:
-        st.caption(f"Предварительный прогноз на {day:%d.%m.%Y} рассчитан по прогнозу погоды до публикации суточного плана АТС.")
 
 if "input_mode" in daily or "weather_mode" in daily:
     historical_weather = pd.Series(False, index=daily.index)
