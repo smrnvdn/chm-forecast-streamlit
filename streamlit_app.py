@@ -106,7 +106,7 @@ verified = daily.loc[daily.fact_available]
 
 december = daily.loc[daily.month_start.eq(pd.Timestamp("2026-12-01"))]
 monthly_days = december.loc[december.input_mode.eq("fixed_month_ahead")] if region.uses_month_ahead else december.iloc[:0]
-if not monthly_days.empty:
+if not monthly_days.empty and region_code != "kemerovo":
     detail = "В расчёте использован прогноз погоды"
     if region_code in {"sverdlovsk", "volgograd", "vologda", "amur"}:
         detail += " и прогнозные оценки рыночных показателей"
@@ -135,7 +135,7 @@ elif not region.month_ahead_scenario and not december.empty and region_code not 
         dates = december.date
         st.caption(f"Суточные прогнозы показаны на рабочие дни с {dates.min().day} по {dates.max().day} декабря.")
 
-if "weather_mode" in december:
+if region_code != "kemerovo" and "weather_mode" in december:
     restored = december.loc[december.weather_mode.eq("archived_day_ahead_forecast"), "date"]
     if not restored.empty:
         st.caption(f"За {restored.min().day}–{restored.max().day} декабря прогноз восстановлен по архивным прогнозам погоды.")

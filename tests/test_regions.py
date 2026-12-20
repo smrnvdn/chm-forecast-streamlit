@@ -284,8 +284,8 @@ class DashboardTests(unittest.TestCase):
         dates = pd.bdate_range("2026-12-01", "2026-12-22").strftime("%d.%m").tolist()
         self.assertEqual(matrix.index.str[:5].tolist(), dates)
         self.assertEqual([metric.value for metric in app.metric], ["16", "—", "—"])
-        self.assertTrue(any("с 4 по 22 декабря" in caption.value for caption in app.caption))
-        self.assertTrue(any("За 1–3 декабря прогноз восстановлен" in caption.value for caption in app.caption))
+        self.assertFalse(any("Месячный прогноз зафиксирован" in caption.value for caption in app.caption))
+        self.assertFalse(any("прогноз восстановлен по архивным прогнозам погоды" in caption.value for caption in app.caption))
         shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
         self.assertTrue(shown.sum(axis=1).eq(100).all())
 
@@ -313,8 +313,10 @@ class DashboardTests(unittest.TestCase):
                 self.assertEqual(app.metric[0].value, "16" if code == "kemerovo" else "19")
                 self.assertEqual(app.metric[1].value, "—")
                 self.assertEqual(app.multiselect(key=f"forecast_months_{code}").value, [pd.Timestamp("2026-12-01")])
-                last_day = 22 if code == "kemerovo" else 30
-                self.assertTrue(any(f"4 по {last_day} декабря" in caption.value for caption in app.caption))
+                if code == "kemerovo":
+                    self.assertFalse(any("Месячный прогноз зафиксирован" in caption.value for caption in app.caption))
+                else:
+                    self.assertTrue(any("4 по 30 декабря" in caption.value for caption in app.caption))
                 app.multiselect(key=f"forecast_months_{code}").set_value([pd.Timestamp("2026-09-01")]).run()
                 self.assertEqual([m.value for m in app.metric], september_metrics[code])
                 q4_2025_labels = {month_label(pd.Timestamp(f"2025-{month:02}-01")) for month in (10, 11, 12)}
