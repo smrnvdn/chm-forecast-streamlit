@@ -115,7 +115,7 @@ if not monthly_days.empty:
     else:
         start, end = monthly_days.date.min().day, monthly_days.date.max().day
         st.caption(f"Месячный прогноз зафиксирован 3 декабря: показаны рабочие дни с {start} по {end} декабря. " + detail + ".")
-elif not region.month_ahead_scenario and not december.empty and region_code != "leningrad":
+elif not region.month_ahead_scenario and not december.empty and region_code not in {"leningrad", "nizhny_novgorod"}:
     if "forecast_status" in december and december.forecast_status.eq("hindcast_awaiting_label").any():
         groups = december.forecast_status.ne(december.forecast_status.shift()).cumsum()
         for _, period in december.groupby(groups, sort=False):

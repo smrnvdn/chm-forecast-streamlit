@@ -51,10 +51,9 @@ class NizhnyNovgorodReleaseTests(unittest.TestCase):
         self.assertFalse(app.error)
         self.assertIn("Нижегородской области", app.title[0].value)
         self.assertEqual([metric.value for metric in app.metric], ["16", "—", "—"])
-        captions = [item.value for item in app.caption]
-        self.assertTrue(any("1–16 декабря" in caption and "ретроспективный" in caption for caption in captions))
-        self.assertTrue(any("17 декабря" in caption and "20:55 МСК" in caption for caption in captions))
-        self.assertTrue(any("18 декабря" in caption and "ретроспективный" in caption for caption in captions))
-        self.assertTrue(any("21 декабря" in caption and "20.12" in caption for caption in captions))
-        self.assertTrue(any("22 декабря" in caption and "Предварительный" in caption for caption in captions))
+        captions = " ".join(item.value for item in app.caption)
+        for text in ("ретроспективный пересчёт", "Прогноз на 17 декабря", "18 декабря",
+                     "Прогноз на 21 декабря", "Предварительный прогноз", "резервной модели",
+                     "Суточные прогнозы показаны на рабочие дни"):
+            self.assertNotIn(text, captions)
         self.assertEqual(len(app.dataframe[0].value), 16)
