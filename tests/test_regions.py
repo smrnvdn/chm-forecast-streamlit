@@ -276,10 +276,10 @@ class DashboardTests(unittest.TestCase):
         app.query_params["region"] = "kemerovo"
         app.run()
         matrix = app.dataframe[0].value
-        dates = pd.bdate_range("2026-12-01", "2026-12-17").strftime("%d.%m").tolist()
+        dates = pd.bdate_range("2026-12-01", "2026-12-22").strftime("%d.%m").tolist()
         self.assertEqual(matrix.index.str[:5].tolist(), dates)
-        self.assertEqual([metric.value for metric in app.metric], ["13", "—", "—"])
-        self.assertTrue(any("с 4 по 17 декабря" in caption.value for caption in app.caption))
+        self.assertEqual([metric.value for metric in app.metric], ["16", "—", "—"])
+        self.assertTrue(any("с 4 по 22 декабря" in caption.value for caption in app.caption))
         self.assertTrue(any("За 1–3 декабря прогноз восстановлен" in caption.value for caption in app.caption))
         shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
         self.assertTrue(shown.sum(axis=1).eq(100).all())
@@ -305,10 +305,10 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(REGIONS[code].genitive, app.title[0].value)
                 self.assertEqual(app.query_params["region"], [code])
                 self.assertEqual(app.query_params["other"], ["preserved"])
-                self.assertEqual(app.metric[0].value, "13" if code == "kemerovo" else "19")
+                self.assertEqual(app.metric[0].value, "16" if code == "kemerovo" else "19")
                 self.assertEqual(app.metric[1].value, "—")
                 self.assertEqual(app.multiselect(key=f"forecast_months_{code}").value, [pd.Timestamp("2026-12-01")])
-                last_day = 17 if code == "kemerovo" else 30
+                last_day = 22 if code == "kemerovo" else 30
                 self.assertTrue(any(f"4 по {last_day} декабря" in caption.value for caption in app.caption))
                 app.multiselect(key=f"forecast_months_{code}").set_value([pd.Timestamp("2026-09-01")]).run()
                 self.assertEqual([m.value for m in app.metric], september_metrics[code])
