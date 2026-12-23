@@ -217,11 +217,11 @@ class DashboardTests(unittest.TestCase):
         months = app.multiselect(key="forecast_months_leningrad")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
         self.assertEqual(len(months.options), 24)
-        self.assertEqual([metric.value for metric in app.metric], ["16", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["18", "—", "—"])
         matrix = app.dataframe[0].value
-        self.assertEqual((len(matrix), matrix.index[0][:5], matrix.index[-1][:5]), (16, "01.12", "22.12"))
-        self.assertEqual(matrix.iloc[-4][["11:00", "12:00", "17:00", "18:00"]].tolist(), ["1%", "3%", "37%", "57%"])
-        self.assertEqual(matrix.iloc[-3:][["17:00", "18:00"]].values.tolist(), [["56%", "41%"], ["34%", "61%"], ["50%", "49%"]])
+        self.assertEqual([row[:5] for row in matrix.index], pd.bdate_range("2026-12-01", "2026-12-24").strftime("%d.%m").tolist())
+        self.assertEqual(matrix.iloc[-6][["11:00", "12:00", "17:00", "18:00"]].tolist(), ["1%", "3%", "37%", "57%"])
+        self.assertEqual(matrix.iloc[-5:][["17:00", "18:00"]].values.tolist(), [["56%", "41%"], ["34%", "61%"], ["50%", "49%"], ["50%", "48%"], ["53%", "45%"]])
         self.assertTrue(matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float)).sum(axis=1).eq(100).all())
         for year, month_count, expected in (
             (2025, 12, ["247", "203/247 (82.2%)", "211/247 (85.4%)"]),
