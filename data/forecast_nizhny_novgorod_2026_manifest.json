@@ -2,20 +2,20 @@
   "region": "nizhny_novgorod",
   "model": "NIZHNY-ZSP-1",
   "file": "forecast_nizhny_novgorod_2026.csv",
-  "sha256": "244bcf4f8407c39bd2f450a8ea98d56eeed5171e4f2340e24139a8e81f243c8c",
+  "sha256": "1343a4ecbc5909f95fc36632099dd6a589fcc7248aa6a815ca02563526b73181",
   "coverage": {
     "from": "2025-01-09",
-    "through": "2026-12-24",
+    "through": "2026-12-30",
     "labeled_through": "2026-11-30",
-    "december_retrospective_days": 14,
+    "december_retrospective_days": 15,
     "december_prospective_days": 3,
-    "december_preliminary_days": 1
+    "december_preliminary_days": 4
   },
-  "issue_msk": "2026-12-23T14:39:38.849241+03:00",
+  "issue_msk": "2026-12-25T14:29:17.884303+03:00",
   "checks": {
-    "validated_days": 490,
-    "hourly_rows": 5971,
-    "percentage_rows_100": 490,
+    "validated_days": 494,
+    "hourly_rows": 6019,
+    "percentage_rows_100": 494,
     "official_actual_marks": 472,
     "exact_history_decisions": 472
   },
@@ -48,53 +48,28 @@
     "uniform_nll": 2.48054838737806
   },
   "monthly_origins": 24,
-  "next_day": {
-    "date": "2026-12-24",
-    "month": "2026-12",
-    "segment_count": 2,
-    "fact_available": false,
-    "hit_at_2": null,
-    "hit_segment_2plus2": null,
-    "load_history_last_month": "2026-10",
-    "model_version": "NIZHNY-ZSP-1",
-    "forecast_status": "next_day_local",
-    "input_mode": "day_top2",
-    "forecast_issued_at": "2026-12-23T14:39:38.849241+03:00",
-    "as_of_date": "2026-12-23",
-    "generated_at_utc": "2026-12-23T11:39:38.849241+00:00",
-    "official_market_hour": null,
-    "fallback_reason": "day_ahead_zone_report_not_yet_published",
-    "hit2_hours": "10 11",
-    "two_plus_two_hours": "10 11 17 18",
-    "cutoff_exclusive": "2026-11-01",
-    "last_training_label": "2026-10-30",
-    "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
-    "planned_archive_gate_msk": "2026-12-23T18:00:00",
-    "zone_catalog_time_msk": null,
-    "zone_received_utc": null,
-    "weather_received_msk": "2026-12-23T14:39:23.221281+03:00"
-  },
+  "next_day": null,
   "previous_release": {
-    "through": "2026-12-22",
-    "sha256": "630951c97c05c06b25f447c0c4e3b08ee845d15cbaa148c6311e7eb5aa200f68",
-    "issue_msk": "2026-12-20T17:42:18.260746+03:00"
+    "through": "2026-12-24",
+    "sha256": "244bcf4f8407c39bd2f450a8ea98d56eeed5171e4f2340e24139a8e81f243c8c",
+    "issue_msk": "2026-12-23T14:39:38.849241+03:00"
   },
   "extension": {
     "model": "NIZHNY-ZSP-1",
-    "issued_msk": "2026-12-23T14:39:38.849241+03:00",
-    "previous_sha256": "630951c97c05c06b25f447c0c4e3b08ee845d15cbaa148c6311e7eb5aa200f68",
-    "snapshot_sha256": "244bcf4f8407c39bd2f450a8ea98d56eeed5171e4f2340e24139a8e81f243c8c",
+    "issued_msk": "2026-12-25T14:29:17.884303+03:00",
+    "previous_sha256": "244bcf4f8407c39bd2f450a8ea98d56eeed5171e4f2340e24139a8e81f243c8c",
+    "snapshot_sha256": "1343a4ecbc5909f95fc36632099dd6a589fcc7248aa6a815ca02563526b73181",
     "frozen_model_sha256": "7ebccef04eb0521956489722548bca8b8249f10ddeaf9f526ee0cc2416a34bd5",
     "coverage": {
-      "working_days": 490,
-      "hourly_rows": 5971,
-      "december_days": 18,
-      "through": "2026-12-24"
+      "working_days": 494,
+      "hourly_rows": 6019,
+      "december_days": 22,
+      "through": "2026-12-30"
     },
-    "verified_rounded_rows": 490,
+    "verified_rounded_rows": 494,
     "dates": [
       {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "month": "2026-12",
         "segment_count": 2,
         "fact_available": false,
@@ -106,21 +81,43 @@
         "input_mode": "zsp_shift_daily_18",
         "forecast_issued_at": null,
         "as_of_date": null,
-        "generated_at_utc": "2026-12-23T11:39:38.849241+00:00",
+        "generated_at_utc": "2026-12-25T11:29:17.884303+00:00",
         "official_market_hour": null,
         "fallback_reason": null,
         "hit2_hours": "10 11",
-        "two_plus_two_hours": "10 11 17 15",
+        "two_plus_two_hours": "10 11 17 18",
         "cutoff_exclusive": "2026-11-01",
         "last_training_label": "2026-10-30",
         "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
-        "planned_archive_gate_msk": "2026-12-22T18:00:00",
-        "zone_catalog_time_msk": "22.12.2026 17:05",
-        "zone_received_utc": "2026-12-23T11:39:23.997484+00:00",
-        "weather_received_msk": "2026-12-23T14:39:23.221848+03:00"
+        "planned_archive_gate_msk": "2026-12-24T18:00:00",
+        "zone_catalog_time_msk": "24.12.2026 17:03",
+        "zone_received_utc": "2026-12-25T11:27:53.651607+00:00",
+        "weather_received_msk": "2026-12-25T14:27:52.774352+03:00",
+        "forecast_temperature_c": -4.55,
+        "weather_model_means_c": {
+          "gfs_global": -4.55,
+          "ecmwf_ifs025": -7.9,
+          "jma_gsm": -4.5
+        },
+        "previous_week_c": -2.7714285714285714,
+        "observed_dates": [
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23"
+        ],
+        "forecast_fill_c": {},
+        "weather_basis": "archived_48h",
+        "inputs_sha256": [
+          "a9d2a1f681049eae7bc1d074c207a06de036f47ca9833b9750af3108acac3f57",
+          "39ff07bfd9280fcc31582bfd153fc0150721f10241495e0bba08a8ac47b300a7"
+        ]
       },
       {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "month": "2026-12",
         "segment_count": 2,
         "fact_available": false,
@@ -128,31 +125,154 @@
         "hit_segment_2plus2": null,
         "load_history_last_month": "2026-10",
         "model_version": "NIZHNY-ZSP-1",
-        "forecast_status": "next_day_local",
+        "forecast_status": "preliminary_future",
         "input_mode": "day_top2",
-        "forecast_issued_at": "2026-12-23T14:39:38.849241+03:00",
-        "as_of_date": "2026-12-23",
-        "generated_at_utc": "2026-12-23T11:39:38.849241+00:00",
+        "forecast_issued_at": "2026-12-25T14:29:17.884303+03:00",
+        "as_of_date": "2026-12-25",
+        "generated_at_utc": "2026-12-25T11:29:17.884303+00:00",
         "official_market_hour": null,
         "fallback_reason": "day_ahead_zone_report_not_yet_published",
-        "hit2_hours": "10 11",
-        "two_plus_two_hours": "10 11 17 18",
+        "hit2_hours": "11 10",
+        "two_plus_two_hours": "11 10 17 18",
         "cutoff_exclusive": "2026-11-01",
         "last_training_label": "2026-10-30",
         "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
-        "planned_archive_gate_msk": "2026-12-23T18:00:00",
+        "planned_archive_gate_msk": "2026-12-27T18:00:00",
         "zone_catalog_time_msk": null,
         "zone_received_utc": null,
-        "weather_received_msk": "2026-12-23T14:39:23.221281+03:00"
+        "weather_received_msk": "2026-12-25T14:28:33.823812+03:00",
+        "forecast_temperature_c": -4.15,
+        "weather_model_means_c": {
+          "gfs_global": -5.2,
+          "ecmwf_ifs025": -4.15,
+          "jma_gsm": -3.6
+        },
+        "previous_week_c": -2.7928571428571427,
+        "observed_dates": [
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24"
+        ],
+        "forecast_fill_c": {
+          "2026-12-25": -5.199999999999999,
+          "2026-12-26": -3.6
+        },
+        "weather_basis": "current_forecast_issued_dec25",
+        "inputs_sha256": [
+          "9aac09f3229ce6cf08605fbb8d38bba6572efcc93c222d9e7cae15e2ec82cf7b",
+          "58bc4f790e7f81378d962ff004d580dce217b024c16c5273a7d24754d1d2dfe7"
+        ]
+      },
+      {
+        "date": "2026-12-29",
+        "month": "2026-12",
+        "segment_count": 2,
+        "fact_available": false,
+        "hit_at_2": null,
+        "hit_segment_2plus2": null,
+        "load_history_last_month": "2026-10",
+        "model_version": "NIZHNY-ZSP-1",
+        "forecast_status": "preliminary_future",
+        "input_mode": "day_top2",
+        "forecast_issued_at": "2026-12-25T14:29:17.884303+03:00",
+        "as_of_date": "2026-12-25",
+        "generated_at_utc": "2026-12-25T11:29:17.884303+00:00",
+        "official_market_hour": null,
+        "fallback_reason": "day_ahead_zone_report_not_yet_published",
+        "hit2_hours": "10 11",
+        "two_plus_two_hours": "10 11 17 15",
+        "cutoff_exclusive": "2026-11-01",
+        "last_training_label": "2026-10-30",
+        "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
+        "planned_archive_gate_msk": "2026-12-28T18:00:00",
+        "zone_catalog_time_msk": null,
+        "zone_received_utc": null,
+        "weather_received_msk": "2026-12-25T14:28:33.823812+03:00",
+        "forecast_temperature_c": -0.7,
+        "weather_model_means_c": {
+          "gfs_global": 0.25,
+          "ecmwf_ifs025": -0.7,
+          "jma_gsm": -2.0
+        },
+        "previous_week_c": -2.6357142857142857,
+        "observed_dates": [
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24"
+        ],
+        "forecast_fill_c": {
+          "2026-12-25": -5.199999999999999,
+          "2026-12-26": -3.6,
+          "2026-12-27": -4.8
+        },
+        "weather_basis": "current_forecast_issued_dec25",
+        "inputs_sha256": [
+          "9aac09f3229ce6cf08605fbb8d38bba6572efcc93c222d9e7cae15e2ec82cf7b",
+          "58bc4f790e7f81378d962ff004d580dce217b024c16c5273a7d24754d1d2dfe7"
+        ]
+      },
+      {
+        "date": "2026-12-30",
+        "month": "2026-12",
+        "segment_count": 2,
+        "fact_available": false,
+        "hit_at_2": null,
+        "hit_segment_2plus2": null,
+        "load_history_last_month": "2026-10",
+        "model_version": "NIZHNY-ZSP-1",
+        "forecast_status": "preliminary_future",
+        "input_mode": "day_top2",
+        "forecast_issued_at": "2026-12-25T14:29:17.884303+03:00",
+        "as_of_date": "2026-12-25",
+        "generated_at_utc": "2026-12-25T11:29:17.884303+00:00",
+        "official_market_hour": null,
+        "fallback_reason": "day_ahead_zone_report_not_yet_published",
+        "hit2_hours": "10 11",
+        "two_plus_two_hours": "10 11 17 15",
+        "cutoff_exclusive": "2026-11-01",
+        "last_training_label": "2026-10-30",
+        "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
+        "planned_archive_gate_msk": "2026-12-29T18:00:00",
+        "zone_catalog_time_msk": null,
+        "zone_received_utc": null,
+        "weather_received_msk": "2026-12-25T14:28:33.823812+03:00",
+        "forecast_temperature_c": -0.7,
+        "weather_model_means_c": {
+          "gfs_global": -0.7,
+          "ecmwf_ifs025": 0.8,
+          "jma_gsm": -5.7
+        },
+        "previous_week_c": -2.9785714285714286,
+        "observed_dates": [
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24"
+        ],
+        "forecast_fill_c": {
+          "2026-12-25": -5.199999999999999,
+          "2026-12-26": -3.6,
+          "2026-12-27": -4.8,
+          "2026-12-28": -4.15
+        },
+        "weather_basis": "current_forecast_issued_dec25",
+        "inputs_sha256": [
+          "9aac09f3229ce6cf08605fbb8d38bba6572efcc93c222d9e7cae15e2ec82cf7b",
+          "58bc4f790e7f81378d962ff004d580dce217b024c16c5273a7d24754d1d2dfe7"
+        ]
       }
     ],
     "source_sha256": {
-      "candidates.csv": "3863c6325dc9d8089b66482a7eb8ae3d15bc1d421df0b821227f68cfa3d41ea2",
-      "calendar.json": "46fd6ca6af1fdac596a47792941efb75e44429893b35271f1a7f9e00b5a3adfb",
-      "zone_receipts.json": "7acebe251d7ad7d605fdcea37824332ea40521a3714e9899b6bd7070462e9618",
-      "sources/weather/2026-12-23/weather.json": "bfd40ba6e6b8068889be88cd00251ce3b8f2da1fa5fec5d436834ed83187f865",
-      "sources/weather/2026-12-24/weather.json": "6a4857a3ebd1f0916384dbeb9405da02d516ef443561e6a385e7cc84838823f8",
-      "zone_hourly.csv": "2b855fbb57008fdf6f0ad2c43c13d207620d44e9749da1258a77c93b3d25f662"
+      "candidates.csv": "b49ffbe7acc0ecfb1cdf8c33d69baabcb21dec355209856c4ed497d08190cae5",
+      "calendar.json": "b2fd35b4682d0e25acdf042ba12a05ef6e8f5ab2ebc94bfc90c448815dc4cb66",
+      "zone_receipts.json": "5725539aa9250457753fe61a0fd7377558d878bb32916b64f19a94a46e7de58e",
+      "sources/weather/2026-12-25/weather.json": "f2348a63c12854f798ecb06262a1cdc8d2b4c0d2887df010bc22357a509da200",
+      "sources/weather/2026-12-28/weather.json": "0b69b7ca3b5b9903c0ff994900ddc512b1e89faf6d7b4334bb8d816479e2729c",
+      "sources/weather/2026-12-29/weather.json": "0841f3941f9333edb9701a684d181869aca4cce1e867981ed48f2b51f4b67979",
+      "sources/weather/2026-12-30/weather.json": "2dc1cc3ba55675bd991f1ab3d76aaafcdc7a88833e7c8e8dafca1540d7049c8d",
+      "zone_hourly.csv": "2704e0ac326193be6b45ee21134c44eed384b7ef62329eda911901cfe86fc585"
     }
   },
   "extension_history": [
@@ -257,6 +377,82 @@
         "sources/weather/2026-12-21/weather.json": "2498556a6c75e2f32c4b2c33b2b29934f1996244347d90810fb11f9ffdb041cd",
         "sources/weather/2026-12-22/weather.json": "29c86f567f042629cca4a73e950b87516f458555bd7f8b96e771690a56ddafdf",
         "zone_hourly.csv": "1ed96af875c02bacf72a42a27c87eb95f925710427eedd48b55fdfe084432a71"
+      }
+    },
+    {
+      "model": "NIZHNY-ZSP-1",
+      "issued_msk": "2026-12-23T14:39:38.849241+03:00",
+      "previous_sha256": "630951c97c05c06b25f447c0c4e3b08ee845d15cbaa148c6311e7eb5aa200f68",
+      "snapshot_sha256": "244bcf4f8407c39bd2f450a8ea98d56eeed5171e4f2340e24139a8e81f243c8c",
+      "frozen_model_sha256": "7ebccef04eb0521956489722548bca8b8249f10ddeaf9f526ee0cc2416a34bd5",
+      "coverage": {
+        "working_days": 490,
+        "hourly_rows": 5971,
+        "december_days": 18,
+        "through": "2026-12-24"
+      },
+      "verified_rounded_rows": 490,
+      "dates": [
+        {
+          "date": "2026-12-23",
+          "month": "2026-12",
+          "segment_count": 2,
+          "fact_available": false,
+          "hit_at_2": null,
+          "hit_segment_2plus2": null,
+          "load_history_last_month": "2026-10",
+          "model_version": "NIZHNY-ZSP-1",
+          "forecast_status": "hindcast_awaiting_label",
+          "input_mode": "zsp_shift_daily_18",
+          "forecast_issued_at": null,
+          "as_of_date": null,
+          "generated_at_utc": "2026-12-23T11:39:38.849241+00:00",
+          "official_market_hour": null,
+          "fallback_reason": null,
+          "hit2_hours": "10 11",
+          "two_plus_two_hours": "10 11 17 15",
+          "cutoff_exclusive": "2026-11-01",
+          "last_training_label": "2026-10-30",
+          "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
+          "planned_archive_gate_msk": "2026-12-22T18:00:00",
+          "zone_catalog_time_msk": "22.12.2026 17:05",
+          "zone_received_utc": "2026-12-23T11:39:23.997484+00:00",
+          "weather_received_msk": "2026-12-23T14:39:23.221848+03:00"
+        },
+        {
+          "date": "2026-12-24",
+          "month": "2026-12",
+          "segment_count": 2,
+          "fact_available": false,
+          "hit_at_2": null,
+          "hit_segment_2plus2": null,
+          "load_history_last_month": "2026-10",
+          "model_version": "NIZHNY-ZSP-1",
+          "forecast_status": "next_day_local",
+          "input_mode": "day_top2",
+          "forecast_issued_at": "2026-12-23T14:39:38.849241+03:00",
+          "as_of_date": "2026-12-23",
+          "generated_at_utc": "2026-12-23T11:39:38.849241+00:00",
+          "official_market_hour": null,
+          "fallback_reason": "day_ahead_zone_report_not_yet_published",
+          "hit2_hours": "10 11",
+          "two_plus_two_hours": "10 11 17 18",
+          "cutoff_exclusive": "2026-11-01",
+          "last_training_label": "2026-10-30",
+          "eligible_hours": "8 9 10 11 12 15 16 17 18 19 20 21",
+          "planned_archive_gate_msk": "2026-12-23T18:00:00",
+          "zone_catalog_time_msk": null,
+          "zone_received_utc": null,
+          "weather_received_msk": "2026-12-23T14:39:23.221281+03:00"
+        }
+      ],
+      "source_sha256": {
+        "candidates.csv": "3863c6325dc9d8089b66482a7eb8ae3d15bc1d421df0b821227f68cfa3d41ea2",
+        "calendar.json": "46fd6ca6af1fdac596a47792941efb75e44429893b35271f1a7f9e00b5a3adfb",
+        "zone_receipts.json": "7acebe251d7ad7d605fdcea37824332ea40521a3714e9899b6bd7070462e9618",
+        "sources/weather/2026-12-23/weather.json": "bfd40ba6e6b8068889be88cd00251ce3b8f2da1fa5fec5d436834ed83187f865",
+        "sources/weather/2026-12-24/weather.json": "6a4857a3ebd1f0916384dbeb9405da02d516ef443561e6a385e7cc84838823f8",
+        "zone_hourly.csv": "2b855fbb57008fdf6f0ad2c43c13d207620d44e9749da1258a77c93b3d25f662"
       }
     }
   ]
