@@ -27,8 +27,6 @@ def load_forecast_snapshot(region_code: str, file_mtime_ns: int, scenario_mtime_
     if REGIONS[region_code].uses_month_ahead:
         hourly = overlay_month_ahead(hourly, region_code)
     hourly = validate_snapshot(hourly, region_code)
-    if region_code == "kemerovo":
-        hourly = hourly.loc[~hourly["date"].between("2026-12-25", "2026-12-31")].copy()
     hourly["month_start"] = hourly["date"].dt.to_period("M").dt.to_timestamp()
     return hourly
 

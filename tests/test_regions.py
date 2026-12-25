@@ -282,9 +282,9 @@ class DashboardTests(unittest.TestCase):
         app.query_params["region"] = "kemerovo"
         app.run()
         matrix = app.dataframe[0].value
-        dates = pd.bdate_range("2026-12-01", "2026-12-24").strftime("%d.%m").tolist()
+        dates = pd.bdate_range("2026-12-01", "2026-12-30").strftime("%d.%m").tolist()
         self.assertEqual(matrix.index.str[:5].tolist(), dates)
-        self.assertEqual([metric.value for metric in app.metric], ["18", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric], ["22", "—", "—"])
         self.assertFalse(any("Месячный прогноз зафиксирован" in caption.value for caption in app.caption))
         self.assertFalse(any("прогноз восстановлен по архивным прогнозам погоды" in caption.value for caption in app.caption))
         shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
@@ -311,7 +311,7 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(REGIONS[code].genitive, app.title[0].value)
                 self.assertEqual(app.query_params["region"], [code])
                 self.assertEqual(app.query_params["other"], ["preserved"])
-                self.assertEqual(app.metric[0].value, "18" if code == "kemerovo" else "19")
+                self.assertEqual(app.metric[0].value, "22" if code == "kemerovo" else "19")
                 self.assertEqual(app.metric[1].value, "—")
                 self.assertEqual(app.multiselect(key=f"forecast_months_{code}").value, [pd.Timestamp("2026-12-01")])
                 if code == "kemerovo":
