@@ -239,21 +239,23 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.selectbox(key="forecast_region").value, "yaroslavl")
         self.assertIn("Ярославской области", app.title[0].value)
-        self.assertTrue(any("с 1 по 24 декабря" in caption.value for caption in app.caption))
+        self.assertTrue(any("с 1 по 30 декабря" in caption.value for caption in app.caption))
         self.assertFalse(any("предварительный" in caption.value or "без плана зоны" in caption.value
                              for caption in app.caption))
         self.assertTrue(any("по плану потребления зоны «Центр»" in item.value for item in app.markdown))
         months = app.multiselect(key="forecast_months_yaroslavl")
         self.assertEqual(months.value, [pd.Timestamp("2026-12-01")])
         self.assertEqual(len(months.options), 24)
-        self.assertEqual([metric.value for metric in app.metric[:3]], ["18", "—", "—"])
+        self.assertEqual([metric.value for metric in app.metric[:3]], ["22", "—", "—"])
         matrix = app.dataframe[0].value
         self.assertEqual([row[:5] for row in matrix.index],
-                         pd.bdate_range("2026-12-01", "2026-12-24").strftime("%d.%m").tolist())
+                         pd.bdate_range("2026-12-01", "2026-12-30").strftime("%d.%m").tolist())
         shown = matrix.apply(lambda column: column.str.extract(r"(\d+)%")[0].astype(float))
         self.assertTrue(shown.sum(axis=1).eq(100).all())
-        self.assertEqual(matrix.iloc[-2][["11:00", "12:00", "15:00", "17:00"]].tolist(), ["45%", "26%", "3%", "7%"])
-        self.assertEqual(matrix.iloc[-1][["11:00", "12:00", "15:00", "17:00"]].tolist(), ["45%", "26%", "2%", "7%"])
+        hours = ["11:00", "12:00", "15:00", "17:00"]
+        self.assertEqual(matrix[hours].tail(6).values.tolist(),
+                         [["45%", "26%", "3%", "7%"]] + [["45%", "26%", "2%", "7%"]] * 2
+                         + [["46%", "25%", "2%", "7%"]] * 3)
         months.set_value([pd.Timestamp(f"2026-{month:02d}-01") for month in range(1, 12)]).run()
         self.assertFalse(app.exception)
         self.assertEqual([metric.value for metric in app.metric[:3]], ["225", "151/225 (67.1%)", "154/225 (68.4%)"])
